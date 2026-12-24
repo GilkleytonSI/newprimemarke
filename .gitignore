@@ -1,0 +1,9 @@
+# Arquivos de execução e credenciais locais
+.env
+storage/data/translation-cache-en.json*
+storage/data/projects.json.lock
+storage/data/articles.json.lock
+config/database.local.php
+storage/data/admin.json
+storage/data/projects.json
+storage/data/articles.json

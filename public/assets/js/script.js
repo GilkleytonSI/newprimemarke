@@ -15,71 +15,35 @@ window.addEventListener('load', () => {
 document.addEventListener("DOMContentLoaded", () => {
     
     // ------------------------------------------
-    // LÓGICA DE TRADUÇÃO E EFEITO TYPING
-    // ------------------------------------------
-    gsap.registerPlugin(TextPlugin);
-    let typingTimeline; // Variável para controlar a animação
-    
-    // Função para iniciar/reiniciar o efeito Typing
+    // Hero animado: sincronizado com o idioma central.
+    let typingTimeline, typingLanguage;
+    const words = {
+        pt: ["resultados reais.", "experiências memoráveis.", "vendas diárias.", "sucesso online."],
+        en: ["real results.", "memorable experiences.", "daily sales.", "online success."]
+    };
     const startTypingEffect = (language) => {
-        if (typingTimeline) {
-            typingTimeline.kill(); // Mata a animação antiga
-            document.getElementById('typing-text').innerText = ""; 
-        }
-
-        const words = typingWords[language] || typingWords['pt'];
-        
+        const target = document.getElementById('typing-text');
+        if (!target || typingLanguage === language) return;
+        typingLanguage = language;
+        if (typingTimeline) typingTimeline.kill();
+        const currentWords = words[language] || words.pt;
+        target.textContent = currentWords[0];
+        if (!window.gsap || !window.TextPlugin || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        gsap.registerPlugin(TextPlugin);
+        target.textContent = '';
         typingTimeline = gsap.timeline({repeat: -1});
-        words.forEach(word => {
-            typingTimeline.to("#typing-text", {duration: 1.5, text: word, ease: "none", delay: 0.5})
-                          .to("#typing-text", {duration: 1, text: "", ease: "none", delay: 2});
+        currentWords.forEach(word => {
+            typingTimeline.to(target, {duration: 1.5, text: word, ease: "none", delay: 0.5})
+                          .to(target, {duration: 1, text: "", ease: "none", delay: 2});
         });
     };
-
-    // Função Principal de Troca de Idioma
-    const langBtns = document.querySelectorAll('.lang-btn');
-    const elementsToTranslate = document.querySelectorAll('[data-i18n]');
-
-    const setLanguage = (language) => {
-        // Atualiza o visual das bandeiras
-        langBtns.forEach(btn => {
-            if (btn.getAttribute('data-lang') === language) {
-                btn.classList.add('border-primary', 'shadow-[0_0_10px_rgba(59,130,246,0.5)]');
-                btn.classList.remove('opacity-50', 'grayscale', 'border-transparent');
-            } else {
-                btn.classList.remove('border-primary', 'shadow-[0_0_10px_rgba(59,130,246,0.5)]');
-                btn.classList.add('opacity-50', 'grayscale', 'border-transparent');
-            }
-        });
-
-        // Substitui os textos no HTML
-        elementsToTranslate.forEach(el => {
-            const key = el.getAttribute('data-i18n');
-            if (translations[language] && translations[language][key]) {
-                el.innerHTML = translations[language][key];
-            }
-        });
-
-        // Atualiza o Typing Effect e salva no navegador
-        startTypingEffect(language);
-        localStorage.setItem('primemarke_lang', language);
-    };
-
-    // Cliques nas bandeiras
-    langBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            setLanguage(btn.getAttribute('data-lang'));
-        });
-    });
-
-    // Iniciar com o idioma salvo ou Padrão (pt)
-    const savedLanguage = localStorage.getItem('primemarke_lang') || 'pt';
-    setLanguage(savedLanguage);
+    startTypingEffect(window.PMTranslation?.language || 'pt');
+    document.addEventListener('pm:languagechange', event => startTypingEffect(event.detail.language));
 
     // ------------------------------------------
     // AOS ANIMATION E NAVBAR
     // ------------------------------------------
-    AOS.init({ once: true, offset: 100 });
+    window.AOS?.init({ once: true, offset: 100 });
 
     const navbar = document.getElementById('navbar');
     const backToTop = document.getElementById('backToTop');
@@ -101,7 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // ------------------------------------------
     // PARTICLES.JS (HERO)
     // ------------------------------------------
-    if (document.getElementById('particles-js')) {
+    if (window.particlesJS && document.getElementById('particles-js')) {
         particlesJS('particles-js', {
             particles: {
                 number: { value: 50, density: { enable: true, value_area: 800 } },
@@ -160,7 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // ------------------------------------------
     // SWIPER (DEPOIMENTOS)
     // ------------------------------------------
-    if (document.querySelector('.testimonialSwiper')) {
+    if (window.Swiper && document.querySelector('.testimonialSwiper')) {
         new Swiper('.testimonialSwiper', {
             slidesPerView: 1,
             spaceBetween: 30,
@@ -198,22 +162,15 @@ document.addEventListener("DOMContentLoaded", () => {
             btn.classList.add('bg-primary', 'text-white', 'border-primary', 'shadow-[0_0_15px_rgba(59,130,246,0.4)]');
 
             const filterValue = btn.getAttribute('data-filter');
+            let visible = 0;
             portfolioItems.forEach(item => {
-                item.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
-                item.style.opacity = '0';
-                item.style.transform = 'scale(0.95)';
-                setTimeout(() => {
-                    if (filterValue === 'all' || item.getAttribute('data-category') === filterValue) {
-                        item.style.display = 'block';
-                        setTimeout(() => {
-                            item.style.opacity = '1';
-                            item.style.transform = 'scale(1)';
-                        }, 50);
-                    } else {
-                        item.style.display = 'none';
-                    }
-                }, 400); 
+                const matches = filterValue === 'all' || item.dataset.category === filterValue;
+                item.style.display = matches ? '' : 'none';
+                if (matches) visible++;
             });
+            document.getElementById('portfolio-empty')?.classList.toggle('hidden', visible > 0);
+            window.AOS?.refresh();
+
         });
     });
 
@@ -227,11 +184,18 @@ document.addEventListener("DOMContentLoaded", () => {
         const modalTechs = document.getElementById('modal-techs');
         const externalLinkBtn = document.getElementById('modal-external-link'); 
 
+        let selectedProject = null;
+        document.addEventListener('pm:languagechange', () => {
+            if (!selectedProject) return;
+            document.getElementById('modal-type').textContent = selectedProject.dataset.type;
+            document.getElementById('modal-desc').textContent = selectedProject.dataset.desc;
+        });
         document.querySelectorAll('.open-modal-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.preventDefault(); 
                 
                 const projectCard = btn.closest('.portfolio-item');
+                selectedProject = projectCard;
                 const title = projectCard.getAttribute('data-title');
                 const type = projectCard.getAttribute('data-type');
                 const img = projectCard.getAttribute('data-img');
@@ -241,7 +205,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 document.getElementById('modal-title').innerText = title;
                 document.getElementById('modal-type').innerText = type;
-                document.getElementById('modal-img').src = img;
+                const modalImg = document.getElementById('modal-img');
+                modalImg.toggleAttribute('hidden', !img);
+                if (img) modalImg.src = img; else modalImg.removeAttribute('src');
+                document.getElementById('modal-img-placeholder')?.classList.toggle('hidden', !!img);
                 document.getElementById('modal-desc').innerText = desc;
 
                 if (link && link !== "") {
@@ -271,6 +238,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         const closeModal = () => {
+            selectedProject = null;
             modal.classList.add('opacity-0');
             modal.querySelector('.glass-card').classList.remove('scale-100');
             modal.querySelector('.glass-card').classList.add('scale-95');
@@ -293,176 +261,3 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 // ==========================================
-// MENU MOBILE
-// ==========================================
-
-document.addEventListener('DOMContentLoaded', () => {
-
-    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
-    const mobileMenuIcon = document.getElementById('mobile-menu-icon');
-    const mobileMenuLinks = document.querySelectorAll('.mobile-menu-link');
-
-    if (!mobileMenuBtn || !mobileMenu) return;
-
-    function toggleMobileMenu() {
-
-        const isOpen = !mobileMenu.classList.contains('hidden');
-
-        if (isOpen) {
-            // Fechar
-            mobileMenu.classList.add('hidden');
-
-            mobileMenuIcon.classList.remove('fa-xmark');
-            mobileMenuIcon.classList.add('fa-bars');
-
-            mobileMenuBtn.setAttribute('aria-expanded', 'false');
-            mobileMenuBtn.setAttribute('aria-label', 'Abrir menu');
-
-        } else {
-            // Abrir
-            mobileMenu.classList.remove('hidden');
-
-            mobileMenuIcon.classList.remove('fa-bars');
-            mobileMenuIcon.classList.add('fa-xmark');
-
-            mobileMenuBtn.setAttribute('aria-expanded', 'true');
-            mobileMenuBtn.setAttribute('aria-label', 'Fechar menu');
-        }
-    }
-
-    // Abrir / fechar menu
-    mobileMenuBtn.addEventListener('click', toggleMobileMenu);
-
-
-    // Fechar menu ao clicar em um link
-    mobileMenuLinks.forEach(link => {
-
-        link.addEventListener('click', () => {
-
-            mobileMenu.classList.add('hidden');
-
-            mobileMenuIcon.classList.remove('fa-xmark');
-            mobileMenuIcon.classList.add('fa-bars');
-
-            mobileMenuBtn.setAttribute('aria-expanded', 'false');
-            mobileMenuBtn.setAttribute('aria-label', 'Abrir menu');
-
-        });
-
-    });
-
-
-    // Fechar menu ao pressionar ESC
-    document.addEventListener('keydown', (event) => {
-
-        if (event.key === 'Escape') {
-
-            mobileMenu.classList.add('hidden');
-
-            mobileMenuIcon.classList.remove('fa-xmark');
-            mobileMenuIcon.classList.add('fa-bars');
-
-            mobileMenuBtn.setAttribute('aria-expanded', 'false');
-            mobileMenuBtn.setAttribute('aria-label', 'Abrir menu');
-
-        }
-
-    });
-
-
-    // Fechar menu ao voltar para desktop
-    window.addEventListener('resize', () => {
-
-        if (window.innerWidth >= 768) {
-
-            mobileMenu.classList.add('hidden');
-
-            mobileMenuIcon.classList.remove('fa-xmark');
-            mobileMenuIcon.classList.add('fa-bars');
-
-            mobileMenuBtn.setAttribute('aria-expanded', 'false');
-
-        }
-
-    });
-
-});
-
-
-// ==========================================
-// FILTRO BLOG
-// ==========================================
-
-document.addEventListener('DOMContentLoaded', () => {
-
-    const filterButtons = document.querySelectorAll('.blog-filter-btn');
-    const blogItems = document.querySelectorAll('.blog-item');
-
-    if (!filterButtons.length || !blogItems.length) {
-        return;
-    }
-
-    filterButtons.forEach(button => {
-
-        button.addEventListener('click', () => {
-
-            const filter = button.getAttribute('data-blog-filter');
-
-
-            // Remove estilo ativo dos botões
-            filterButtons.forEach(btn => {
-
-                btn.classList.remove(
-                    'bg-primary',
-                    'text-white',
-                    'border-primary',
-                    'shadow-[0_0_15px_rgba(59,130,246,0.4)]'
-                );
-
-                btn.classList.add(
-                    'glass',
-                    'text-grayLight',
-                    'border-white/20'
-                );
-
-            });
-
-
-            // Ativa botão clicado
-            button.classList.remove(
-                'glass',
-                'text-grayLight',
-                'border-white/20'
-            );
-
-            button.classList.add(
-                'bg-primary',
-                'text-white',
-                'border-primary',
-                'shadow-[0_0_15px_rgba(59,130,246,0.4)]'
-            );
-
-
-            // Filtrar artigos
-            blogItems.forEach(item => {
-
-                const category = item.getAttribute('data-blog-category');
-
-                if (filter === 'all' || category === filter) {
-
-                    item.style.display = '';
-
-                } else {
-
-                    item.style.display = 'none';
-
-                }
-
-            });
-
-        });
-
-    });
-
-});

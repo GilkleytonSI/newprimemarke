@@ -5,3 +5,14 @@ img, video, iframe { max-width: 100%; }
   html:focus-within { scroll-behavior: auto; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Cabeçalho: idiomas visíveis e menu contido em telas estreitas. */
+#navbar { max-width: 100%; }
+#mobile-menu { max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; }
+#navbar .lang-btn { min-width: 28px; min-height: 28px; }
+@media (max-width: 359px) {
+  #navbar > div:first-child { padding-left: 10px; padding-right: 10px; }
+  #navbar > div:first-child > a { font-size: 1rem; gap: 5px; }
+}
+.pm-translation-status { position: fixed; bottom: 1rem; left: 1rem; right: 4.5rem; max-width: 28rem; z-index: 110; padding: .75rem 1rem; background: #0f172a; color: white; border: 1px solid #3b82f6; border-radius: .75rem; font-size: .875rem; box-shadow: 0 10px 30px #0005; }
+.pm-translation-status[hidden] { display: none !important; }
