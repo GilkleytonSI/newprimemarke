@@ -21,28 +21,25 @@
 
             <!-- Text Content -->
             <div class="md:w-1/2 flex flex-col items-start" data-aos="fade-up" data-aos-duration="1000">
-                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-primary text-sm font-semibold mb-6"
-                    data-i18n="hero_tag">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-primary text-sm font-semibold mb-6">
                     <i class="fa-solid fa-bolt"></i> Soluções digitais que elevam sua marca
                 </div>
                 <h1 class="text-4xl md:text-6xl font-bold leading-tight mb-6">
-                    <span data-i18n="hero_title">Transformamos sua presença digital em</span> <br>
+                    <span>Transformamos sua presença digital em</span> <br>
                     <span class="text-transparent bg-clip-text bg-gradient-to-r from-lightBlue to-primary"
-                        id="typing-text"></span>
+                        id="typing-text" translate="no"></span>
                 </h1>
-                <p class="text-grayLight text-lg mb-8 max-w-lg" data-i18n="hero_subtitle">
+                <p class="text-grayLight text-lg mb-8 max-w-lg">
                     Criamos sites profissionais, landing pages, lojas virtuais e soluções digitais que fazem sua empresa
                     crescer.
                 </p>
                 <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
                     <a href="#contato"
-                        class="bg-primary text-center text-white px-8 py-3.5 rounded-full font-bold glow-btn"
-                        data-i18n="hero_orcamento">
+                        class="bg-primary text-center text-white px-8 py-3.5 rounded-full font-bold glow-btn">
                         Solicitar orçamento
                     </a>
                     <a href="#portfolio"
-                        class="glass text-center text-white px-8 py-3.5 rounded-full font-bold hover:bg-white/10 transition"
-                        data-i18n="hero_nossos_projetos">
+                        class="glass text-center text-white px-8 py-3.5 rounded-full font-bold hover:bg-white/10 transition">
                         Ver nossos projetos
                     </a>
                 </div>
@@ -217,9 +214,7 @@
                     <?php require dirname(__DIR__) . '/components/portfolio/card.php'; ?>
                 <?php endforeach; ?>
             </div>
-            <?php if (empty($projects)): ?>
-                <p class="text-center text-grayLight">Em breve, novos projetos serão apresentados aqui.</p>
-            <?php endif; ?>
+            <p id="portfolio-empty" class="text-center text-grayLight <?= $projects ? 'hidden' : '' ?>">Nenhum projeto encontrado.</p>
 
             <div class="text-center mt-12">
                 <a href="#contato"
@@ -231,7 +226,7 @@
     </section>
 
     <!-- Blog Section -->
-    <section id="blog" class="py-24 bg-bgSec border-t border-white/5">
+    <section id="blog" data-blog-list class="py-24 bg-bgSec border-t border-white/5">
 
         <div class="container mx-auto px-6">
 
@@ -258,535 +253,18 @@
             </div>
 
 
-            <!-- Categorias -->
-            <div class="flex flex-wrap justify-center gap-3 mb-12" data-aos="fade-up" data-aos-delay="100">
-
-                <button
-                    class="blog-filter-btn bg-primary text-white border border-primary px-5 py-2 rounded-full text-sm font-medium transition-all shadow-[0_0_15px_rgba(59,130,246,0.4)]"
-                    data-blog-filter="all">
-
-                    Todos
-
-                </button>
-
-                <button
-                    class="blog-filter-btn glass text-grayLight hover:text-white border border-white/20 hover:border-primary px-5 py-2 rounded-full text-sm font-medium transition-all"
-                    data-blog-filter="desenvolvimento">
-
-                    Desenvolvimento
-
-                </button>
-
-                <button
-                    class="blog-filter-btn glass text-grayLight hover:text-white border border-white/20 hover:border-primary px-5 py-2 rounded-full text-sm font-medium transition-all"
-                    data-blog-filter="marketing">
-
-                    Marketing
-
-                </button>
-
-                <button
-                    class="blog-filter-btn glass text-grayLight hover:text-white border border-white/20 hover:border-primary px-5 py-2 rounded-full text-sm font-medium transition-all"
-                    data-blog-filter="tecnologia">
-
-                    Tecnologia
-
-                </button>
-
-                <button
-                    class="blog-filter-btn glass text-grayLight hover:text-white border border-white/20 hover:border-primary px-5 py-2 rounded-full text-sm font-medium transition-all"
-                    data-blog-filter="negocios">
-
-                    Negócios
-
-                </button>
-
+            <?php require dirname(__DIR__) . '/components/blog/filters.php'; ?>
+            <?php if ($featured): ?>
+            <div data-featured-wrapper class="mb-12">
+                <?php $post=$featured; $large=true; require dirname(__DIR__) . '/components/blog/card.php'; ?>
             </div>
-
-
-            <!-- Artigo em Destaque -->
-            <div class="blog-item glass-card rounded-2xl overflow-hidden mb-12 grid lg:grid-cols-2 hover-glow transition-all duration-300"
-                data-blog-category="desenvolvimento" data-aos="fade-up">
-
-                <!-- Imagem -->
-                <div class="relative min-h-[300px] lg:min-h-[420px] overflow-hidden group">
-
-                    <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=85"
-                        alt="Desenvolvimento de site profissional"
-                        class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
-
-                    <div class="absolute inset-0 bg-gradient-to-t from-bgMain/80 via-transparent to-transparent">
-                    </div>
-
-                    <!-- Badge -->
-                    <span
-                        class="absolute top-6 left-6 bg-primary text-white text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-full">
-
-                        Destaque
-
-                    </span>
-
-                </div>
-
-
-                <!-- Conteúdo -->
-                <div class="p-8 md:p-12 flex flex-col justify-center">
-
-                    <span class="text-primary text-xs font-bold uppercase tracking-wider mb-4">
-
-                        Desenvolvimento Web
-
-                    </span>
-
-                    <h3 class="text-2xl md:text-4xl font-bold mb-5 leading-tight">
-
-                        Como criar um site profissional para sua empresa em 2026
-
-                    </h3>
-
-                    <p class="text-grayLight leading-relaxed mb-6">
-
-                        Descubra quais elementos fazem um site transmitir
-                        credibilidade, gerar oportunidades e transformar
-                        visitantes em potenciais clientes.
-
-                    </p>
-
-
-                    <!-- Informações -->
-                    <div class="flex flex-wrap items-center gap-5 text-sm text-grayLight mb-8">
-
-                        <span class="flex items-center gap-2">
-                            <i class="fa-regular fa-calendar text-primary"></i>
-                            20 Ago 2026
-                        </span>
-
-                        <span class="flex items-center gap-2">
-                            <i class="fa-regular fa-clock text-primary"></i>
-                            6 min de leitura
-                        </span>
-
-                        <span class="flex items-center gap-2">
-                            <i class="fa-regular fa-user text-primary"></i>
-                            PrimeMarke
-                        </span>
-
-                    </div>
-
-
-                    <a href="<?= htmlspecialchars(base_url('artigo'), ENT_QUOTES, 'UTF-8') ?>"
-                        class="inline-flex items-center gap-2 text-primary font-semibold hover:text-lightBlue transition group">
-
-                        Ler artigo
-
-                        <i class="fa-solid fa-arrow-right text-sm transition-transform group-hover:translate-x-1">
-                        </i>
-
-                    </a>
-
-                </div>
-
-            </div>
-
-
-            <!-- Grid de Artigos -->
+            <?php endif; ?>
             <div id="blog-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-
-
-                <!-- Artigo 1 -->
-                <article
-                    class="blog-item glass-card rounded-2xl overflow-hidden hover-glow transition-all duration-300 group"
-                    data-blog-category="marketing" data-aos="fade-up" data-aos-delay="100">
-
-                    <div class="relative h-56 overflow-hidden">
-
-                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80"
-                            alt="Marketing Digital"
-                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
-
-                    </div>
-
-
-                    <div class="p-7">
-
-                        <span class="text-primary text-xs font-bold uppercase tracking-wider block mb-3">
-
-                            Marketing Digital
-
-                        </span>
-
-                        <h3 class="text-xl font-bold mb-3 leading-snug">
-
-                            7 estratégias para melhorar a presença digital da sua empresa
-
-                        </h3>
-
-                        <p class="text-grayLight text-sm leading-relaxed mb-5">
-
-                            Veja estratégias práticas para fortalecer sua marca,
-                            conquistar autoridade e gerar novas oportunidades
-                            através da internet.
-
-                        </p>
-
-
-                        <div class="flex items-center gap-4 text-xs text-grayLight mb-5">
-
-                            <span>
-                                <i class="fa-regular fa-calendar text-primary mr-1"></i>
-                                18 Ago 2026
-                            </span>
-
-                            <span>
-                                <i class="fa-regular fa-clock text-primary mr-1"></i>
-                                5 min
-                            </span>
-
-                        </div>
-
-
-                        <a href="<?= htmlspecialchars(base_url('artigo'), ENT_QUOTES, 'UTF-8') ?>"
-                            class="inline-flex items-center gap-2 text-sm font-semibold hover:text-primary transition">
-
-                            Ler artigo
-
-                            <i class="fa-solid fa-chevron-right text-xs"></i>
-
-                        </a>
-
-                    </div>
-
-                </article>
-
-
-                <!-- Artigo 2 -->
-                <article
-                    class="blog-item glass-card rounded-2xl overflow-hidden hover-glow transition-all duration-300 group"
-                    data-blog-category="tecnologia" data-aos="fade-up" data-aos-delay="200">
-
-                    <div class="relative h-56 overflow-hidden">
-
-                        <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80"
-                            alt="Inteligência Artificial"
-                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
-
-                    </div>
-
-
-                    <div class="p-7">
-
-                        <span class="text-primary text-xs font-bold uppercase tracking-wider block mb-3">
-
-                            Tecnologia & IA
-
-                        </span>
-
-                        <h3 class="text-xl font-bold mb-3 leading-snug">
-
-                            Como a inteligência artificial pode ajudar pequenas empresas
-
-                        </h3>
-
-                        <p class="text-grayLight text-sm leading-relaxed mb-5">
-
-                            Automação, atendimento, criação de conteúdo e análise
-                            de dados são algumas das formas de utilizar IA nos
-                            negócios.
-
-                        </p>
-
-
-                        <div class="flex items-center gap-4 text-xs text-grayLight mb-5">
-
-                            <span>
-                                <i class="fa-regular fa-calendar text-primary mr-1"></i>
-                                15 Ago 2026
-                            </span>
-
-                            <span>
-                                <i class="fa-regular fa-clock text-primary mr-1"></i>
-                                7 min
-                            </span>
-
-                        </div>
-
-
-                        <a href="<?= htmlspecialchars(base_url('artigo'), ENT_QUOTES, 'UTF-8') ?>"
-                            class="inline-flex items-center gap-2 text-sm font-semibold hover:text-primary transition">
-
-                            Ler artigo
-
-                            <i class="fa-solid fa-chevron-right text-xs"></i>
-
-                        </a>
-
-                    </div>
-
-                </article>
-
-
-                <!-- Artigo 3 -->
-                <article
-                    class="blog-item glass-card rounded-2xl overflow-hidden hover-glow transition-all duration-300 group"
-                    data-blog-category="desenvolvimento" data-aos="fade-up" data-aos-delay="300">
-
-                    <div class="relative h-56 overflow-hidden">
-
-                        <img src="https://images.unsplash.com/photo-1547658719-da2b51169166?auto=format&fit=crop&w=800&q=80"
-                            alt="Site responsivo"
-                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
-
-                    </div>
-
-
-                    <div class="p-7">
-
-                        <span class="text-primary text-xs font-bold uppercase tracking-wider block mb-3">
-
-                            Desenvolvimento Web
-
-                        </span>
-
-                        <h3 class="text-xl font-bold mb-3 leading-snug">
-
-                            Por que sua empresa precisa de um site responsivo?
-
-                        </h3>
-
-                        <p class="text-grayLight text-sm leading-relaxed mb-5">
-
-                            Entenda por que oferecer uma boa experiência em
-                            smartphones é essencial para conquistar clientes
-                            atualmente.
-
-                        </p>
-
-
-                        <div class="flex items-center gap-4 text-xs text-grayLight mb-5">
-
-                            <span>
-                                <i class="fa-regular fa-calendar text-primary mr-1"></i>
-                                12 Ago 2026
-                            </span>
-
-                            <span>
-                                <i class="fa-regular fa-clock text-primary mr-1"></i>
-                                4 min
-                            </span>
-
-                        </div>
-
-
-                        <a href="<?= htmlspecialchars(base_url('artigo'), ENT_QUOTES, 'UTF-8') ?>"
-                            class="inline-flex items-center gap-2 text-sm font-semibold hover:text-primary transition">
-
-                            Ler artigo
-
-                            <i class="fa-solid fa-chevron-right text-xs"></i>
-
-                        </a>
-
-                    </div>
-
-                </article>
-
-
-                <!-- Artigo 4 -->
-                <article
-                    class="blog-item glass-card rounded-2xl overflow-hidden hover-glow transition-all duration-300 group"
-                    data-blog-category="negocios" data-aos="fade-up" data-aos-delay="100">
-
-                    <div class="relative h-56 overflow-hidden">
-
-                        <img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=800&q=80"
-                            alt="Negócios Digitais"
-                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
-
-                    </div>
-
-
-                    <div class="p-7">
-
-                        <span class="text-primary text-xs font-bold uppercase tracking-wider block mb-3">
-
-                            Negócios
-
-                        </span>
-
-                        <h3 class="text-xl font-bold mb-3 leading-snug">
-
-                            Como transformar sua presença digital em uma ferramenta de vendas
-
-                        </h3>
-
-                        <p class="text-grayLight text-sm leading-relaxed mb-5">
-
-                            Site, redes sociais, WhatsApp e conteúdo podem trabalhar
-                            juntos para criar uma estratégia digital mais eficiente.
-
-                        </p>
-
-
-                        <div class="flex items-center gap-4 text-xs text-grayLight mb-5">
-
-                            <span>
-                                <i class="fa-regular fa-calendar text-primary mr-1"></i>
-                                10 Ago 2026
-                            </span>
-
-                            <span>
-                                <i class="fa-regular fa-clock text-primary mr-1"></i>
-                                6 min
-                            </span>
-
-                        </div>
-
-
-                        <a href="<?= htmlspecialchars(base_url('artigo'), ENT_QUOTES, 'UTF-8') ?>"
-                            class="inline-flex items-center gap-2 text-sm font-semibold hover:text-primary transition">
-
-                            Ler artigo
-
-                            <i class="fa-solid fa-chevron-right text-xs"></i>
-
-                        </a>
-
-                    </div>
-
-                </article>
-
-
-                <!-- Artigo 5 -->
-                <article
-                    class="blog-item glass-card rounded-2xl overflow-hidden hover-glow transition-all duration-300 group"
-                    data-blog-category="marketing" data-aos="fade-up" data-aos-delay="200">
-
-                    <div class="relative h-56 overflow-hidden">
-
-                        <img src="https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=800&q=80"
-                            alt="Instagram para empresas"
-                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
-
-                    </div>
-
-
-                    <div class="p-7">
-
-                        <span class="text-primary text-xs font-bold uppercase tracking-wider block mb-3">
-
-                            Redes Sociais
-
-                        </span>
-
-                        <h3 class="text-xl font-bold mb-3 leading-snug">
-
-                            Como usar o Instagram para atrair clientes para sua empresa
-
-                        </h3>
-
-                        <p class="text-grayLight text-sm leading-relaxed mb-5">
-
-                            Aprenda como conteúdo, página de links e WhatsApp podem
-                            transformar seu perfil em um canal de aquisição de clientes.
-
-                        </p>
-
-
-                        <div class="flex items-center gap-4 text-xs text-grayLight mb-5">
-
-                            <span>
-                                <i class="fa-regular fa-calendar text-primary mr-1"></i>
-                                08 Ago 2026
-                            </span>
-
-                            <span>
-                                <i class="fa-regular fa-clock text-primary mr-1"></i>
-                                5 min
-                            </span>
-
-                        </div>
-
-
-                        <a href="<?= htmlspecialchars(base_url('artigo'), ENT_QUOTES, 'UTF-8') ?>"
-                            class="inline-flex items-center gap-2 text-sm font-semibold hover:text-primary transition">
-
-                            Ler artigo
-
-                            <i class="fa-solid fa-chevron-right text-xs"></i>
-
-                        </a>
-
-                    </div>
-
-                </article>
-
-
-                <!-- Artigo 6 -->
-                <article
-                    class="blog-item glass-card rounded-2xl overflow-hidden hover-glow transition-all duration-300 group"
-                    data-blog-category="tecnologia" data-aos="fade-up" data-aos-delay="300">
-
-                    <div class="relative h-56 overflow-hidden">
-
-                        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80"
-                            alt="Tecnologia para empresas"
-                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
-
-                    </div>
-
-
-                    <div class="p-7">
-
-                        <span class="text-primary text-xs font-bold uppercase tracking-wider block mb-3">
-
-                            Tecnologia
-
-                        </span>
-
-                        <h3 class="text-xl font-bold mb-3 leading-snug">
-
-                            5 tecnologias que pequenas empresas deveriam conhecer
-
-                        </h3>
-
-                        <p class="text-grayLight text-sm leading-relaxed mb-5">
-
-                            Conheça ferramentas digitais que podem melhorar
-                            produtividade, atendimento e organização da sua empresa.
-
-                        </p>
-
-
-                        <div class="flex items-center gap-4 text-xs text-grayLight mb-5">
-
-                            <span>
-                                <i class="fa-regular fa-calendar text-primary mr-1"></i>
-                                05 Ago 2026
-                            </span>
-
-                            <span>
-                                <i class="fa-regular fa-clock text-primary mr-1"></i>
-                                5 min
-                            </span>
-
-                        </div>
-
-
-                        <a href="<?= htmlspecialchars(base_url('artigo'), ENT_QUOTES, 'UTF-8') ?>"
-                            class="inline-flex items-center gap-2 text-sm font-semibold hover:text-primary transition">
-
-                            Ler artigo
-
-                            <i class="fa-solid fa-chevron-right text-xs"></i>
-
-                        </a>
-
-                    </div>
-
-                </article>
-
+                <?php foreach ($articles as $post): ?>
+                    <?php $large=false; require dirname(__DIR__) . '/components/blog/card.php'; ?>
+                <?php endforeach; ?>
             </div>
-
+            <p data-blog-empty class="text-center text-grayLight py-10 <?= $featured || $articles ? 'hidden' : '' ?>">Nenhum artigo encontrado.</p>
 
             <!-- Botão -->
             <div class="text-center mt-14" data-aos="fade-up">
@@ -1042,7 +520,7 @@
             </a>
             <?php
             $contactFlash = $_SESSION['contact_flash'] ?? null;
-            unset($_SESSION['contact_flash']);
+            if (!\App\Core\Translation::requested()) unset($_SESSION['contact_flash']);
             ?>
             <?php if ($contactFlash): ?>
                 <div role="status" class="max-w-xl mx-auto mt-6 p-4 rounded-xl bg-bgSec/90 border border-white/20 text-white">
@@ -1058,7 +536,7 @@
                     <label class="block text-sm">Nome *<input required minlength="2" maxlength="120" name="name" autocomplete="name" class="mt-2 w-full p-3 rounded-lg bg-bgMain border border-white/20 text-white"></label>
                     <label class="block text-sm">E-mail *<input required type="email" maxlength="254" name="email" autocomplete="email" class="mt-2 w-full p-3 rounded-lg bg-bgMain border border-white/20 text-white"></label>
                     <label class="block text-sm">WhatsApp<input type="tel" maxlength="35" name="phone" autocomplete="tel" class="mt-2 w-full p-3 rounded-lg bg-bgMain border border-white/20 text-white"></label>
-                    <label class="block text-sm">Serviço<select name="service" class="mt-2 w-full p-3 rounded-lg bg-bgMain border border-white/20 text-white"><option value="">Selecione</option><option>Landing Page</option><option>Site Institucional</option><option>Loja Virtual</option><option>Outros</option></select></label>
+                    <label class="block text-sm">Serviço<select name="service" class="mt-2 w-full p-3 rounded-lg bg-bgMain border border-white/20 text-white"><option value="">Selecione</option><option value="Landing Page">Landing Page</option><option value="Site Institucional">Site Institucional</option><option value="Loja Virtual">Loja Virtual</option><option value="Outros">Outros</option></select></label>
                 </div>
                 <label class="block text-sm mt-4">Descreva seu projeto *<textarea required minlength="10" maxlength="3000" rows="4" name="message" class="mt-2 w-full p-3 rounded-lg bg-bgMain border border-white/20 text-white"></textarea></label>
                 <button type="submit" class="mt-5 w-full bg-primary text-white font-bold py-3 rounded-lg hover:bg-lightBlue transition">Enviar solicitação</button>
@@ -1078,23 +556,23 @@
             class="relative w-full max-w-4xl max-h-[90vh] glass-card border border-white/20 rounded-2xl overflow-y-auto transform scale-95 transition-transform duration-300 shadow-2xl z-10 flex flex-col md:flex-row">
 
             <button
-                class="modal-close absolute top-4 right-4 w-10 h-10 bg-bgMain/80 hover:bg-primary text-white rounded-full flex items-center justify-center transition-colors z-20">
+                aria-label="Fechar" class="modal-close absolute top-4 right-4 w-10 h-10 bg-bgMain/80 hover:bg-primary text-white rounded-full flex items-center justify-center transition-colors z-20">
                 <i class="fa-solid fa-xmark text-xl"></i>
             </button>
 
             <div class="md:w-1/2 h-64 md:h-auto">
-                <img id="modal-img" src="" alt="Imagem do Projeto" class="w-full h-full object-cover">
+                <img id="modal-img" alt="Imagem do Projeto" class="w-full h-full object-cover" hidden><div id="modal-img-placeholder" class="w-full h-full bg-bgSec flex items-center justify-center text-primary"><i class="fa-solid fa-laptop-code text-6xl"></i></div>
             </div>
 
             <div class="md:w-1/2 p-8 md:p-10 flex flex-col justify-center">
-                <span id="modal-type" class="text-primary text-xs font-bold uppercase tracking-wider mb-2"></span>
-                <h3 id="modal-title" class="text-3xl font-bold mb-4 text-white"></h3>
+                <span id="modal-type" translate="no" class="text-primary text-xs font-bold uppercase tracking-wider mb-2"></span>
+                <h3 id="modal-title" translate="no" class="text-3xl font-bold mb-4 text-white"></h3>
 
-                <p id="modal-desc" class="text-grayLight text-sm leading-relaxed mb-6"></p>
+                <p id="modal-desc" translate="no" class="text-grayLight text-sm leading-relaxed mb-6"></p>
 
                 <h4 class="text-white font-semibold mb-3"><i
                         class="fa-solid fa-microchip text-primary mr-2"></i>Tecnologias Utilizadas:</h4>
-                <div id="modal-techs" class="flex flex-wrap gap-2 mb-8">
+                <div id="modal-techs" translate="no" class="flex flex-wrap gap-2 mb-8">
                     <!-- Injetadas via JS -->
                 </div>
 
@@ -1117,7 +595,7 @@
     <?php require dirname(__DIR__, 1) . '/components/home/footer.php'; ?>
 
     <!-- Botão Voltar ao Topo -->
-    <button id="backToTop"
+    <button id="backToTop" aria-label="Voltar ao topo"
         class="fixed bottom-6 right-6 w-12 h-12 bg-primary rounded-full text-white shadow-[0_0_15px_rgba(59,130,246,0.6)] flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 z-50 hover:bg-lightBlue">
         <i class="fa-solid fa-arrow-up"></i>
     </button>
@@ -1131,8 +609,9 @@
 
     <!-- Seu JS Externo -->
     <script src="<?= htmlspecialchars(base_url('public/assets'), ENT_QUOTES, 'UTF-8') ?>/js/script.js"></script>
-    <script src="<?= htmlspecialchars(base_url('public/assets'), ENT_QUOTES, 'UTF-8') ?>/js/translations.js"></script>
+
     <script defer src="<?= htmlspecialchars(base_url('public/assets/js/site-common.js'), ENT_QUOTES, 'UTF-8') ?>"></script>
+<script defer src="<?= htmlspecialchars(base_url('public/assets/js/blog-list.js'), ENT_QUOTES, 'UTF-8') ?>"></script>
 </body>
 
 </html>

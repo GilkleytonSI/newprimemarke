@@ -11,18 +11,18 @@ $techs = implode(', ', $project['technologies'] ?? []);
     data-tech="<?= $esc($techs) ?>" data-link="<?= $esc($project['link']) ?>">
     <div class="relative h-60 overflow-hidden">
         <?php if ($img !== ''): ?>
-        <img src="<?= $esc($img) ?>" alt="<?= $esc($project['title']) ?>" loading="lazy"
+        <img src="<?= $esc($img) ?>" alt="<?= $esc($project['title']) ?>" translate="no" loading="lazy"
              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
         <?php else: ?><div class="w-full h-full bg-bgSec flex items-center justify-center text-primary"><i class="fa-solid fa-laptop-code text-5xl"></i></div><?php endif; ?>
         <div class="absolute inset-0 bg-bgMain/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-            <button type="button" class="open-modal-btn w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white glow-btn hover:scale-110 transition-transform" aria-label="Ver detalhes de <?= $esc($project['title']) ?>">
+            <button type="button" class="open-modal-btn w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white glow-btn hover:scale-110 transition-transform" aria-label="Ver detalhes do projeto">
                 <i class="fa-solid fa-arrow-right pointer-events-none"></i>
             </button>
         </div>
     </div>
     <div class="p-6">
         <span class="text-primary text-xs font-bold uppercase tracking-wider block mb-2"><?= $esc($project['type']) ?></span>
-        <h3 class="text-xl font-bold mb-2"><?= $esc($project['title']) ?></h3>
+        <h3 class="text-xl font-bold mb-2" translate="no"><?= $esc($project['title']) ?></h3>
         <p class="text-grayLight text-sm mb-4 line-clamp-2"><?= $esc($project['description']) ?></p>
         <button type="button" class="open-modal-btn text-sm font-medium hover:text-primary transition flex items-center gap-2">Ver projeto <i class="fa-solid fa-chevron-right text-xs pointer-events-none"></i></button>
     </div>

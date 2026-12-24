@@ -2,16 +2,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Como criar um site profissional para sua empresa em 2026 | PrimeMarke</title>
+    <title><?= $escape($article['title']) ?> | PrimeMarke</title>
 
     <meta name="description"
-        content="Descubra os principais elementos para criar um site profissional, responsivo, rápido e preparado para gerar resultados para sua empresa.">
+        content="<?= $escape($article['summary']) ?>">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="Como criar um site profissional para sua empresa em 2026">
+    <meta property="og:title" content="<?= $escape($article['title']) ?>">
     <meta property="og:description"
-        content="Veja os principais elementos que tornam um site profissional, confiável e preparado para gerar resultados.">
+        content="<?= $escape($article['summary']) ?>">
     <meta property="og:type" content="article">
+    <?php if($cover!==''): ?><meta property="og:image" content="<?= $escape($cover) ?>"><?php endif; ?>
 
     <!-- Tailwind -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -70,6 +71,7 @@
         /* Conteúdo do artigo */
 
         .article-content {
+            overflow-wrap: anywhere;
             color: #d1d5db;
             line-height: 1.9;
             font-size: 1.05rem;
@@ -156,4 +158,5 @@
     </style>
 
     <link rel="stylesheet" href="<?= htmlspecialchars(base_url('public/assets/css/site-common.css'), ENT_QUOTES, 'UTF-8') ?>">
+<?php require dirname(__DIR__) . '/shared/translation-head.php'; ?>
 </head>
