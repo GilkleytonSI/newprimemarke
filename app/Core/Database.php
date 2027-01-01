@@ -27,6 +27,8 @@ final class Database {
                 PDO::ATTR_TIMEOUT=>5,
             ]
         );
+        // Keep the connection aligned with the original MySQL schema on XAMPP and hosting.
+        self::$pdo->exec("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci");
         // Strict writes prevent silent truncation of legacy values.
         self::$pdo->exec("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION'");
         self::$pdo->exec("SET time_zone = '+00:00'");
