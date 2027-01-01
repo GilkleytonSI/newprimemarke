@@ -15,6 +15,7 @@ $siteLogo=\App\Models\SiteSettings::image('logo');
 <link rel="stylesheet" href="<?= $esc(base_url('public/assets/css/admin.css')) ?>">
 <link rel="stylesheet" href="<?= $esc(base_url('public/assets/css/support.css')) ?>">
 <link rel="stylesheet" href="<?= $esc(base_url('public/assets/css/notifications.css')) ?>">
+<link rel="stylesheet" href="<?= $esc(base_url('public/assets/css/agenda.css')) ?>">
 </head>
 <body>
 <?php if($logged):?>
@@ -29,6 +30,7 @@ if (\App\Core\AdminAuth::can('proposals.manage')) $navItems['proposals']=['admin
 if (\App\Core\AdminAuth::can('clients.manage')) $navItems['clients']=['admin/clientes','fa-users-viewfinder','Clientes'];
 if (\App\Core\AdminAuth::can('contracts.manage')) $navItems['contracts']=['admin/contratos','fa-file-contract','Contratos'];
 if (\App\Core\AdminAuth::can('work.manage')) $navItems['work']=['admin/projetos-operacionais','fa-list-check','Projetos e entregas'];
+if (\App\Core\AdminAuth::can('agenda.manage')) $navItems['agenda']=['admin/agenda','fa-calendar-days','Agenda'];
 if (\App\Core\AdminAuth::can('finance.manage')) $navItems['finance']=['admin/financeiro/visao','fa-wallet','Financeiro'];
 if (\App\Core\AdminAuth::can('support.manage')) $navItems['support']=['admin/solicitacoes','fa-comments','Solicitações'];
 if (\App\Core\AdminAuth::can('testimonials.manage')) $navItems['testimonials']=['admin/avaliacoes','fa-star','Avaliações'];

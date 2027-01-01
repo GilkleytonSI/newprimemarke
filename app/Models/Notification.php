@@ -17,6 +17,7 @@ final class Notification {
         'clients'=>['Clientes','clients.manage'],
         'contracts'=>['Contratos','contracts.manage'],
         'work'=>['Projetos e entregas','work.manage'],
+        'agenda'=>['Agenda','agenda.manage'],
         'portal'=>['Portal do Cliente','portal.manage'],
         'support'=>['Solicitações','support.manage'],
         'receivables'=>['Contas a receber','finance.manage'],
@@ -30,7 +31,7 @@ final class Notification {
         'users'=>['Usuários','users.manage'],
     ];
     public const PRIORITIES=['high'=>'Alta','normal'=>'Normal','low'=>'Baixa'];
-    private const PORTAL_MODULES=['contracts','work','support','receivables','testimonials'];
+    private const PORTAL_MODULES=['contracts','work','agenda','support','receivables','testimonials'];
     private const PER_SOURCE=250;
     private string $audience;
     private int $owner;
@@ -70,7 +71,7 @@ final class Notification {
             $late=$date<$this->today;
             $priority=$late||$date===$this->today?'high':$priority;
             $kind.=$late?':overdue':($date===$this->today?':today':':upcoming');
-            $title.= $late?' em atraso':($date===$this->today?' vence hoje':' próximo do vencimento');
+            $title.= $module==='agenda'?($late?' em atraso':($date===$this->today?' hoje':' em breve')):($late?' em atraso':($date===$this->today?' vence hoje':' próximo do vencimento'));
             // The view presents the due date once.
         }
         if(!empty($r['urgent']))$priority='high';
@@ -147,6 +148,11 @@ final class Notification {
     public function all():array{
         if($this->inbox!==null)return $this->inbox;
         if($this->audience==='portal')$this->portalSources();else $this->adminSources();
+        if($this->enabled('agenda')){
+            $portal=$this->audience==='portal';
+            [$sql,$args]=Agenda::reminderQuery($portal?$this->owner:null,$this->today);
+            $this->source('agenda','reminder',$sql,$args,'Compromisso',($portal?'portal':'admin').'/agenda/evento?id=','normal',true);
+        }
         $keys=array_keys($this->items);
         foreach(array_chunk($keys,200) as $chunk){
             $sql='SELECT event_key FROM notification_reads WHERE audience=? AND owner_id=? AND event_key IN ('.implode(',',array_fill(0,count($chunk),'?')).')';

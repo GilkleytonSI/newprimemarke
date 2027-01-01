@@ -167,10 +167,20 @@ foreach (['admin'=>false,'portal'=>true] as $prefix=>$isClient) {
     $router->post('/'.$prefix.'/notificacoes/acao',[$notices,'action']);
 }
 
+foreach (['admin'=>false,'portal'=>true] as $prefix=>$isClient) {
+    $agenda = new App\Controllers\AgendaController($isClient);
+    $router->get('/'.$prefix.'/agenda',[$agenda,'index']);
+    $router->get('/'.$prefix.'/agenda/evento',[$agenda,'detail']);
+    if (!$isClient) {
+        $router->post('/admin/agenda/salvar',[$agenda,'save']);
+        $router->get('/admin/agenda/referencias',[$agenda,'refs']);
+    }
+}
+
 try {
     // Do not serve a partially upgraded CMS while the CLI upgrade is pending.
-    $migration=App\Core\Database::pdo()->query("SELECT COUNT(*) FROM schema_migrations WHERE version IN ('09','10','11','12','13','14','15','16','17','17.1','18','19')")->fetchColumn();
-    if ((int)$migration!==12) throw new App\Core\DatabaseUnavailable('Atualização do Bloco 09/10/11/12/13/14/15/16/17/17.1/18/19 pendente.');
+    $migration=App\Core\Database::pdo()->query("SELECT COUNT(*) FROM schema_migrations WHERE version IN ('09','10','11','12','13','14','15','16','17','17.1','18','19','20')")->fetchColumn();
+    if ((int)$migration!==13) throw new App\Core\DatabaseUnavailable('Atualização do Bloco 09/10/11/12/13/14/15/16/17/17.1/18/19/20 pendente.');
     $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path);
 } catch (App\Core\AccessDenied $e) {
     http_response_code(403);
