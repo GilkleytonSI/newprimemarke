@@ -1,9 +1,10 @@
 <?php
 use App\Models\Article;
+use App\Models\SiteSettings as Site;
 use App\Core\ImageUpload;
 $escape=static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');
 $cover=ImageUpload::url((string)$article['image']);
-$category=Article::CATEGORIES[$article['category']]??$article['category'];
+$category=\App\Models\Category::labels('article')[$article['category']]??$article['category'];
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
@@ -171,7 +172,7 @@ $category=Article::CATEGORIES[$article['category']]??$article['category'];
 
                     <img
                         src="<?= $escape($cover) ?>"
-                        alt="<?= $escape($article['title']) ?>"
+                        alt="<?= $escape(\App\Models\Media::alt((string)$article['image'],$article['title'])) ?>"
                         class="w-full h-full object-cover">
 
                     <div
@@ -351,7 +352,7 @@ $category=Article::CATEGORIES[$article['category']]??$article['category'];
                                     <h3
                                         class="font-bold text-lg mb-3">
 
-                                        Precisa de um site profissional?
+                                        <?= Site::html('article_sidebar_title') ?>
 
                                     </h3>
 
@@ -359,14 +360,13 @@ $category=Article::CATEGORIES[$article['category']]??$article['category'];
                                     <p
                                         class="text-grayLight text-sm leading-relaxed mb-5">
 
-                                        Criamos soluções digitais modernas,
-                                        responsivas e focadas em resultados.
+                                        <?= Site::html('article_sidebar_description') ?>
 
                                     </p>
 
 
                                     <a
-                                        href="<?= htmlspecialchars(base_url(), ENT_QUOTES, 'UTF-8') ?>#contato"
+                                        href="<?= Site::esc(Site::contactUrl(base_url('#contato'))) ?>"
                                         class="inline-flex items-center gap-2 text-primary font-semibold text-sm hover:text-lightBlue">
 
                                         Solicitar orçamento
@@ -424,7 +424,7 @@ $category=Article::CATEGORIES[$article['category']]??$article['category'];
                         <span
                             class="text-primary uppercase tracking-wider text-sm font-semibold">
 
-                            PrimeMarke
+                            <span translate="no"><?= Site::html('brand_name') ?></span>
 
                         </span>
 
@@ -432,7 +432,7 @@ $category=Article::CATEGORIES[$article['category']]??$article['category'];
                         <h2
                             class="text-3xl md:text-4xl font-bold mt-3 mb-5">
 
-                            Sua empresa também pode ter uma presença digital profissional
+                            <?= Site::html('article_cta_title') ?>
 
                         </h2>
 
@@ -440,19 +440,17 @@ $category=Article::CATEGORIES[$article['category']]??$article['category'];
                         <p
                             class="text-grayLight max-w-2xl mx-auto mb-8 leading-relaxed">
 
-                            Desenvolvemos sites, landing pages, lojas virtuais,
-                            catálogos digitais e páginas de links pensadas para
-                            fortalecer sua marca.
+                            <?= Site::html('article_cta_description') ?>
 
                         </p>
 
 
                         <a
-                            href="<?= htmlspecialchars(base_url(), ENT_QUOTES, 'UTF-8') ?>#contato"
+                            href="<?= Site::esc(Site::contactUrl(base_url('#contato'))) ?>"
                             class="inline-flex items-center gap-2 bg-primary text-white px-8 py-4 rounded-full font-bold glow-btn">
 
                             <i
-                                class="fa-brands fa-whatsapp">
+                                class="<?= Site::whatsappUrl()!==''?'fa-brands fa-whatsapp':'fa-solid fa-envelope' ?>">
                             </i>
 
                             Solicitar orçamento

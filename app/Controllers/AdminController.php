@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace App\Controllers;
 use App\Core\{AdminAuth,Csrf,View,ImageUpload,AccessDenied,Permissions};
-use App\Models\{Project,Article,User};
+use App\Models\{Project,Article,User,Media};
 
 final class AdminController {
     private function redirect(string $path): void { header('Location: '.base_url($path),true,303); exit; }
@@ -43,8 +43,8 @@ final class AdminController {
         $pages=max(1,(int)ceil(count($result)/12));$page=min($pages,max(1,(int)$this->param($_GET,'page')));
         return ['items'=>array_slice($result,($page-1)*12,12),'total'=>count($result),'page'=>$page,'pages'=>$pages,'q'=>$q,'category'=>$category,'status'=>$status,'categories'=>$categories,'flash'=>$this->takeFlash()];
     }
-    public function projects(): void {AdminAuth::requirePermission('content.read');View::render('admin/list',$this->listFilters((new Project())->all(),Project::CATEGORIES)+['kind'=>'project']);}
-    public function articles(): void {AdminAuth::requirePermission('content.read');View::render('admin/list',$this->listFilters((new Article())->all(),Article::CATEGORIES)+['kind'=>'article']);}
+    public function projects(): void {AdminAuth::requirePermission('content.read');View::render('admin/list',$this->listFilters((new Project())->all(),\App\Models\Category::labels('project'))+['kind'=>'project']);}
+    public function articles(): void {AdminAuth::requirePermission('content.read');View::render('admin/list',$this->listFilters((new Article())->all(),\App\Models\Category::labels('article'))+['kind'=>'article']);}
     public function form(): void {
         AdminAuth::requirePermission('content.edit');$id=$this->param($_GET,'id');$project=$id!==''?(new Project())->find($id):null;
         if($id!==''&&!$project)$this->notFound('Projeto');
@@ -69,19 +69,28 @@ final class AdminController {
     private function saveRecord(string $kind): void {
         AdminAuth::requirePermission('content.edit');$this->check();
         $isArticle=$kind==='article';$repo=$isArticle?new Article():new Project();
-        $folder=$isArticle?'blog':'portfolio';$route=$isArticle?'admin/artigos':'admin/projetos';
+        $folder='media';$route=$isArticle?'admin/artigos':'admin/projetos';
         $id=$this->param($_POST,'id');$existing=$id!==''?$repo->find($id):null;
         if($id!==''&&!$existing)$this->notFound($isArticle?'Artigo':'Projeto');
         $input=$this->input($kind,$existing??[]);$newImage='';
         $draftOnly=!AdminAuth::can('content.publish');
         if ($draftOnly && (!empty($existing['published']) || $input['published'] || $input['featured'])) throw new AccessDenied('Editores só podem criar e editar rascunhos.');
         try {
+            $selected=$this->param($_POST,'media_id');
             $upload=$_FILES['image_upload']??null;
-            if(is_array($upload)&&($upload['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){$newImage=ImageUpload::save($upload,$folder);$input['image']=$newImage;}
+            $hasUpload=is_array($upload)&&($upload['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE;
+            $input['media_id']=0;
+            if (!$hasUpload && $selected!=='' && $this->param($_POST,'image_url')==='') {
+                if (!preg_match('/^[1-9][0-9]*$/D',$selected)) throw new \InvalidArgumentException('Seleção de imagem inválida.');
+                $chosen=(new Media())->find((int)$selected);
+                if (!$chosen) throw new \InvalidArgumentException('Mídia não encontrada.');
+                $input['image']=$chosen['path'];$input['media_id']=(int)$selected;
+            }
+            if($hasUpload){$newImage=ImageUpload::save($upload,$folder);$input['image']=$newImage;$input['media_id']=0;}
             $repo->save($input,$draftOnly);
             $this->flash($isArticle?'Artigo salvo com sucesso.':'Projeto salvo com sucesso.');$this->redirect($route);
         } catch(\Throwable $e) {
-            if($newImage!==''){ImageUpload::discardNew($newImage,$folder);$input['image']=$existing['image']??'';}
+            if($newImage!==''){ImageUpload::discardNew($newImage,$folder);$input['image']=$existing['image']??'';$input['media_id']=0;}
             if ($e instanceof AccessDenied) throw $e;
             $error=$e instanceof \InvalidArgumentException?$e->getMessage():'Não foi possível salvar. Confira a conexão com o banco e as permissões de upload.';
             if(!($e instanceof \InvalidArgumentException))error_log('PrimeMarke: falha ao gravar conteúdo.');

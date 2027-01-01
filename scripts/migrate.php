@@ -35,7 +35,7 @@ try {
     $state=$db->query('SELECT legacy_migrated_at FROM app_state WHERE id=1 FOR UPDATE')->fetchColumn();
     if ($state) {
         $db->commit();
-        echo "Migração já concluída. Nenhum dado foi alterado.\n";
+        echo "Migração já concluída. Nenhum dado foi alterado. Execute scripts/upgrade-09.php se estiver instalando o Bloco 09.\n";
         exit(0);
     }
     foreach (['articles','projects','users'] as $table) {
@@ -82,7 +82,7 @@ try {
     $db->commit();
     echo "Migração concluída: ".count($articles)." artigo(s), ".count($projects)." projeto(s) e 1 superadministrador.\n";
     echo "Login: ".$email."\n";
-    echo "Os JSON originais e as imagens não foram modificados.\n";
+    echo "Os JSON originais e as imagens não foram modificados.\nAgora execute scripts/upgrade-09.php para instalar categorias e biblioteca de mídia; em seguida execute scripts/upgrade-10.php, scripts/upgrade-11.php, scripts/upgrade-12.php, scripts/upgrade-13.php, scripts/upgrade-14.php, scripts/upgrade-15.php, scripts/upgrade-16.php, scripts/upgrade-17.php scripts/upgrade-17.1.php e scripts/upgrade-18.php.\n";
 } catch (Throwable $e) {
     if ($db instanceof PDO && $db->inTransaction()) $db->rollBack();
     // SQL errors can disclose connection details; report SQLSTATE only.

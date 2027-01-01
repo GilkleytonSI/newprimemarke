@@ -2,17 +2,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title><?= $escape($article['title']) ?> | PrimeMarke</title>
-
-    <meta name="description"
-        content="<?= $escape($article['summary']) ?>">
-
-    <!-- Open Graph -->
-    <meta property="og:title" content="<?= $escape($article['title']) ?>">
-    <meta property="og:description"
-        content="<?= $escape($article['summary']) ?>">
-    <meta property="og:type" content="article">
-    <?php if($cover!==''): ?><meta property="og:image" content="<?= $escape($cover) ?>"><?php endif; ?>
+    <?php $seoPage='article'; require dirname(__DIR__) . '/shared/seo.php'; ?>
 
     <!-- Tailwind -->
     <script src="https://cdn.tailwindcss.com"></script>

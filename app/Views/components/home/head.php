@@ -1,15 +1,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PrimeMarke | Soluções digitais que elevam sua marca</title>
-
-    <!-- SEO & Open Graph -->
-    <meta name="description"
-        content="Transformamos ideias em resultados reais. Criamos sites profissionais, landing pages e lojas virtuais para sua empresa crescer.">
-    <meta property="og:title" content="PrimeMarke - Agência Digital">
-    <meta property="og:description"
-        content="Soluções digitais que elevam sua marca. Fale conosco e leve seu projeto ao próximo nível.">
-    <meta property="og:type" content="website">
+    <?php $seoPage='home'; require dirname(__DIR__) . '/shared/seo.php'; ?>
 
     <!-- Tailwind CSS (CDN Configuração) -->
     <script src="https://cdn.tailwindcss.com"></script>

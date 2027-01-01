@@ -1,0 +1,22 @@
+<?php
+use App\Core\Csrf;
+use App\Models\Category;
+$esc=static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');
+$title='Categorias';$active='categories';
+$pageUrl=static fn($n)=>base_url('admin/categorias?'.http_build_query(['kind'=>$kind,'q'=>$q,'page'=>$n]));
+ob_start();
+?>
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4"><div><h1 class="pm-heading mb-2">Categorias</h1><p class="pm-muted mb-0">Organize os filtros e as classificações do Blog e do Portfólio.</p></div><a class="btn btn-primary" href="<?= $esc(base_url('admin/categoria?kind='.$kind)) ?>"><i class="fa-solid fa-plus me-1"></i>Nova categoria</a></div>
+<?php if(!empty($flash)):?><div class="alert alert-<?= $flash['type']==='danger'?'danger':'success' ?>" role="status"><?= $esc($flash['message']) ?></div><?php endif;?>
+<div class="pm-tabs d-flex flex-wrap gap-2 mb-3" aria-label="Módulo"><?php foreach(Category::KINDS as $key=>$label):?><a class="btn <?= $kind===$key?'btn-primary':'btn-outline-secondary' ?>" <?= $kind===$key?'aria-current="page"':'' ?> href="<?= $esc(base_url('admin/categorias?kind='.$key)) ?>"><i class="fa-solid <?= $key==='article'?'fa-newspaper':'fa-briefcase' ?> me-1"></i><?= $esc($label) ?></a><?php endforeach;?></div>
+<section class="pm-card"><form class="row g-2 align-items-end mb-4" action="<?= $esc(base_url('admin/categorias')) ?>" method="get"><input type="hidden" name="kind" value="<?= $esc($kind) ?>"><div class="col"><label for="q" class="form-label">Pesquisar</label><input id="q" name="q" class="form-control" maxlength="100" placeholder="Nome ou identificador" value="<?= $esc($q) ?>"></div><div class="col-auto"><button class="btn btn-outline-secondary">Pesquisar</button></div><div class="col-auto"><a class="btn btn-outline-secondary" href="<?= $esc(base_url('admin/categorias?kind='.$kind)) ?>">Limpar</a></div></form>
+<p class="small pm-muted mb-2"><?= $total ?> categoria(s)</p>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Nome</th><th>Identificador</th><th>Ordem</th><th>Em uso</th><th>Ações</th></tr></thead><tbody>
+<?php foreach($items as $c):?><tr><td class="fw-semibold pm-title"><?= $esc($c['name']) ?></td><td class="small pm-muted"><?= $esc($c['slug']) ?></td><td><?= (int)$c['sort_order'] ?></td><td><span class="pm-pill <?= (int)$c['usage_count']?'pm-published':'pm-draft' ?>"><?= (int)$c['usage_count'] ?> registro(s)</span></td><td><div class="d-flex flex-wrap gap-1"><a class="btn btn-sm btn-outline-info" title="Editar" href="<?= $esc(base_url('admin/categoria?id='.$c['id'])) ?>"><i class="fa-solid fa-pen"></i><span class="visually-hidden">Editar</span></a>
+<?php if((int)$c['usage_count']===0):?><button class="btn btn-sm btn-outline-danger" type="button" data-delete-id="<?= (int)$c['id'] ?>" data-delete-title="<?= $esc($c['name']) ?>" title="Excluir"><i class="fa-solid fa-trash"></i><span class="visually-hidden">Excluir</span></button><?php else:?><span class="btn btn-sm btn-outline-secondary" title="Categoria em uso" aria-label="Categoria em uso, exclusão bloqueada"><i class="fa-solid fa-lock"></i></span><?php endif;?></div></td></tr><?php endforeach;?>
+<?php if(!$items):?><tr><td colspan="5" class="pm-muted text-center py-5">Nenhuma categoria encontrada.</td></tr><?php endif;?>
+</tbody></table></div>
+<?php if($pages>1):?><nav class="pm-pagination d-flex gap-2 align-items-center justify-content-end mt-4" aria-label="Paginação"><?php if($page>1):?><a href="<?= $esc($pageUrl($page-1)) ?>">Anterior</a><?php endif;?><span>Página <?= $page ?> de <?= $pages ?></span><?php if($page<$pages):?><a href="<?= $esc($pageUrl($page+1)) ?>">Próxima</a><?php endif;?></nav><?php endif;?>
+</section>
+<dialog id="delete-dialog" class="pm-card text-light" style="max-width:min(450px,calc(100vw - 24px));margin:auto"><h2 class="h5">Excluir categoria?</h2><p>A categoria <strong id="delete-title"></strong> será removida do módulo. Categorias utilizadas não podem ser excluídas.</p><div class="d-flex justify-content-end gap-2"><button class="btn btn-outline-secondary" type="button" data-close-dialog>Cancelar</button><form method="post" action="<?= $esc(base_url('admin/categoria/excluir')) ?>"><input type="hidden" name="_csrf" value="<?= $esc(Csrf::token()) ?>"><input type="hidden" name="id" id="delete-id"><button class="btn btn-danger" type="submit">Excluir</button></form></div></dialog>
+<?php $content=ob_get_clean();require __DIR__.'/layout.php';?>
