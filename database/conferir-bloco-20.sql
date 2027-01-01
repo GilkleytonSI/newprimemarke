@@ -1,0 +1,12 @@
+-- Somente leitura. Selecione o banco PrimeMarke de destino.
+SELECT COUNT(*) AS migracoes_aplicadas, 13 AS esperado
+FROM schema_migrations
+WHERE version IN ('09','10','11','12','13','14','15','16','17','17.1','18','19','20');
+SELECT TABLE_NAME, ENGINE
+FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('agenda_events','agenda_history');
+SELECT TABLE_NAME, COLUMN_NAME, EXTRA
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN ('agenda_events','agenda_history') AND COLUMN_NAME='id';
+SELECT COUNT(*) AS total_tabelas, 44 AS esperado
+FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE';

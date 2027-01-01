@@ -17,6 +17,7 @@ ob_start();
  <?php if(Lead::phoneUrl($lead['phone'])!==''):?><a class="btn btn-outline-secondary" href="<?= $esc(Lead::phoneUrl($lead['phone'])) ?>"><i class="fa-solid fa-phone me-1"></i> Ligar</a><?php endif;?>
  <?php if(Lead::whatsappUrl($lead['phone'])!==''):?><a class="btn btn-success" href="<?= $esc(Lead::whatsappUrl($lead['phone'])) ?>" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp me-1"></i> WhatsApp</a><?php endif;?></div><?php endif;?>
 </div>
+<?php if($id&&\App\Core\AdminAuth::can('agenda.manage')):?><div class="d-flex flex-wrap gap-2 mb-3"><a class="btn btn-outline-info btn-sm" href="<?= $esc(base_url('admin/agenda/evento?relation=lead:'.$id)) ?>"><i class="fa-solid fa-calendar-plus me-1"></i>Agendar compromisso</a></div><?php endif;?>
 <?php if($flash):?><div class="alert alert-<?= $flash['type']==='danger'?'danger':'success' ?>" role="status"><?= $esc($flash['message']) ?></div><?php endif;?>
 <?php if($error!==''):?><div class="alert alert-danger" role="alert"><?= $esc($error) ?></div><?php endif;?>
 <?php if($lead&&$lead['source']==='website'):?><div class="pm-lead-notification mb-3"><i class="fa-regular fa-envelope" aria-hidden="true"></i><span><strong>Notificação por e-mail:</strong> <?= $esc(Lead::NOTIFICATIONS[$lead['notification']]) ?>. A solicitação está salva no painel.</span></div><?php endif;?>
