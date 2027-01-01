@@ -160,16 +160,23 @@ $router->post('/portal/avaliacao/retirar',[$testimonials,'withdraw']);
 $router->get('/admin/avaliacoes',[$testimonials,'admin']);
 $router->post('/admin/avaliacao/moderar',[$testimonials,'moderate']);
 
+foreach (['admin'=>false,'portal'=>true] as $prefix=>$isClient) {
+    $notices = new App\Controllers\NotificationController($isClient);
+    $router->get('/'.$prefix.'/notificacoes',[$notices,'index']);
+    $router->get('/'.$prefix.'/notificacoes/contagem',[$notices,'count']);
+    $router->post('/'.$prefix.'/notificacoes/acao',[$notices,'action']);
+}
+
 try {
     // Do not serve a partially upgraded CMS while the CLI upgrade is pending.
-    $migration=App\Core\Database::pdo()->query("SELECT COUNT(*) FROM schema_migrations WHERE version IN ('09','10','11','12','13','14','15','16','17','17.1','18')")->fetchColumn();
-    if ((int)$migration!==11) throw new App\Core\DatabaseUnavailable('Atualização do Bloco 09/10/11/12/13/14/15/16/17/17.1/18 pendente.');
+    $migration=App\Core\Database::pdo()->query("SELECT COUNT(*) FROM schema_migrations WHERE version IN ('09','10','11','12','13','14','15','16','17','17.1','18','19')")->fetchColumn();
+    if ((int)$migration!==12) throw new App\Core\DatabaseUnavailable('Atualização do Bloco 09/10/11/12/13/14/15/16/17/17.1/18/19 pendente.');
     $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path);
 } catch (App\Core\AccessDenied $e) {
     http_response_code(403);
     App\Core\View::render('admin/forbidden',['message'=>$e->getMessage()]);
 } catch (PDOException|App\Core\DatabaseUnavailable $e) {
-    error_log('PrimeMarke: banco indisponível ('.$e->getCode().').');
+    error_log('PrimeMarke | SQLSTATE: '.$e->getCode().' | MySQL: '.($e instanceof PDOException?($e->errorInfo[1]??'N/A'):'N/A').' | Arquivo: '.basename($e->getFile()).' | Linha: '.$e->getLine());
     http_response_code(503);
     header('Content-Type: text/html; charset=UTF-8');
     echo '<!doctype html><html lang="pt-BR"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PrimeMarke</title><body style="font:16px system-ui;padding:3rem;background:#07101e;color:white"><h1>Serviço temporariamente indisponível</h1><p>O banco não está acessível ou a instalação ainda não foi concluída. Tente novamente mais tarde.</p></body></html>';

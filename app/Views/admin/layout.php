@@ -14,6 +14,7 @@ $siteLogo=\App\Models\SiteSettings::image('logo');
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="<?= $esc(base_url('public/assets/css/admin.css')) ?>">
 <link rel="stylesheet" href="<?= $esc(base_url('public/assets/css/support.css')) ?>">
+<link rel="stylesheet" href="<?= $esc(base_url('public/assets/css/notifications.css')) ?>">
 </head>
 <body>
 <?php if($logged):?>
@@ -35,6 +36,7 @@ if (\App\Core\AdminAuth::can('categories.manage')) $navItems['categories']=['adm
 if (\App\Core\AdminAuth::can('media.read')) $navItems['media']=['admin/midias','fa-images','Biblioteca de mídia'];
 if (\App\Core\AdminAuth::can('settings.manage')) $navItems['settings']=['admin/configuracoes','fa-gear','Configurações'];
 if (\App\Core\AdminAuth::can('users.manage')) $navItems['users']=['admin/usuarios','fa-users','Usuários'];
+$navItems['notifications']=['admin/notificacoes','fa-bell','Notificações'];
 $navItems['profile']=['admin/perfil','fa-user-circle','Meu perfil'];
 foreach($navItems as $key=>$nav):?>
 <a class="nav-link <?= $active===$key?'active':'' ?>" <?= $active===$key?'aria-current="page"':'' ?> href="<?= $esc(base_url($nav[0])) ?>"><i class="fa-solid <?= $esc($nav[1]) ?>"></i><?= $esc($nav[2]) ?><?php if($key==='support'&&($n=\App\Models\SupportTicket::unread(null))):?><span class="sup-nav-count"><?= $n ?></span><?php endif;?><?php if($key==='testimonials'&&($n=\App\Models\Testimonial::stats()['pending'])):?><span class="sup-nav-count"><?= (int)$n ?></span><?php endif;?></a>
@@ -43,7 +45,7 @@ foreach($navItems as $key=>$nav):?>
 <div class="pm-bottom mt-auto"><div class="pm-account mb-3"><div class="fw-semibold"><?= $esc($account['name']) ?></div><div class="pm-muted small"><?= $esc(\App\Core\Permissions::ROLES[$account['role']]??'') ?></div></div><a class="pm-link small" href="<?= $esc(base_url()) ?>" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square me-2"></i>Ver site público</a></div>
 </aside>
 <div class="pm-main">
-<header class="pm-topbar"><div><div class="fw-semibold"><?= $esc($title) ?></div><div class="pm-muted small pm-account"><?= $esc($account['name']) ?> · <?= $esc(\App\Core\Permissions::ROLES[$account['role']]??'') ?></div></div><div class="d-flex gap-2 align-items-center"><a class="btn btn-outline-secondary btn-sm" href="<?= $esc(base_url()) ?>" target="_blank" rel="noopener">Ver site <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i></a><form action="<?= $esc(base_url('admin/logout')) ?>" method="post"><input type="hidden" name="_csrf" value="<?= $esc(\App\Core\Csrf::token()) ?>"><button class="btn btn-outline-secondary btn-sm" type="submit"><i class="fa-solid fa-right-from-bracket me-1"></i>Sair</button></form></div></header>
+<header class="pm-topbar"><div><div class="fw-semibold"><?= $esc($title) ?></div><div class="pm-muted small pm-account"><?= $esc($account['name']) ?> · <?= $esc(\App\Core\Permissions::ROLES[$account['role']]??'') ?></div></div><div class="d-flex gap-2 align-items-center"><?php $pmBellRoot='admin/notificacoes';require dirname(__DIR__).'/notifications/bell.php';?><a class="btn btn-outline-secondary btn-sm" href="<?= $esc(base_url()) ?>" target="_blank" rel="noopener">Ver site <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i></a><form action="<?= $esc(base_url('admin/logout')) ?>" method="post"><input type="hidden" name="_csrf" value="<?= $esc(\App\Core\Csrf::token()) ?>"><button class="btn btn-outline-secondary btn-sm" type="submit"><i class="fa-solid fa-right-from-bracket me-1"></i>Sair</button></form></div></header>
 <main class="pm-content"><?= $content ?></main>
 </div></div>
 <?php else:?>
@@ -52,4 +54,5 @@ foreach($navItems as $key=>$nav):?>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= $esc(base_url('public/assets/js/admin.js')) ?>" defer></script>
 <?php if($active==='proposals'):?><script src="<?= $esc(base_url('public/assets/js/proposal.js')) ?>" defer></script><?php endif;?>
+<?php if($logged):?><script src="<?= $esc(base_url('public/assets/js/notifications.js')) ?>" defer></script><?php endif;?>
 </body></html>
