@@ -16,26 +16,25 @@ document.addEventListener("DOMContentLoaded", () => {
     
     // ------------------------------------------
     // Hero animado: sincronizado com o idioma central.
-    let typingTimeline, typingLanguage;
-    const words = {
-        pt: ["resultados reais.", "experiências memoráveis.", "vendas diárias.", "sucesso online."],
-        en: ["real results.", "memorable experiences.", "daily sales.", "online success."]
-    };
+    let typingTimer, typingLanguage;
     const startTypingEffect = (language) => {
         const target = document.getElementById('typing-text');
         if (!target || typingLanguage === language) return;
         typingLanguage = language;
-        if (typingTimeline) typingTimeline.kill();
-        const currentWords = words[language] || words.pt;
-        target.textContent = currentWords[0];
-        if (!window.gsap || !window.TextPlugin || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        gsap.registerPlugin(TextPlugin);
-        target.textContent = '';
-        typingTimeline = gsap.timeline({repeat: -1});
-        currentWords.forEach(word => {
-            typingTimeline.to(target, {duration: 1.5, text: word, ease: "none", delay: 0.5})
-                          .to(target, {duration: 1, text: "", ease: "none", delay: 2});
-        });
+        clearTimeout(typingTimer);
+        const parse = value => {try {const list=JSON.parse(value||'[]');return Array.isArray(list)?list.filter(v=>typeof v==='string'&&v.trim()):[];}catch{return [];}};
+        const pt=parse(target.dataset.typingPt), en=parse(target.dataset.typingEn);
+        const words=language==='en'&&en.length?en:pt;
+        if(!words.length)return;
+        target.textContent=words[0];
+        if(matchMedia('(prefers-reduced-motion: reduce)').matches || words.length===1)return;
+        let index=1;
+        function next(){
+            const word=Array.from(words[index%words.length]);let pos=0;target.textContent='';
+            const type=()=>{pos++;target.textContent=word.slice(0,pos).join('');if(pos<word.length)typingTimer=setTimeout(type,45);else {index++;typingTimer=setTimeout(next,2200);}};
+            type();
+        }
+        typingTimer=setTimeout(next,2200);
     };
     startTypingEffect(window.PMTranslation?.language || 'pt');
     document.addEventListener('pm:languagechange', event => startTypingEffect(event.detail.language));
@@ -128,7 +127,9 @@ document.addEventListener("DOMContentLoaded", () => {
         new Swiper('.testimonialSwiper', {
             slidesPerView: 1,
             spaceBetween: 30,
-            pagination: { el: '.swiper-pagination', clickable: true },
+            centerInsufficientSlides: true,
+            watchOverflow: true,
+            pagination: { el: '.testimonialSwiper .swiper-pagination', clickable: true },
             breakpoints: { 768: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }
         });
     }
@@ -161,6 +162,7 @@ document.addEventListener("DOMContentLoaded", () => {
             btn.classList.remove('glass', 'text-grayLight', 'border-white/20');
             btn.classList.add('bg-primary', 'text-white', 'border-primary', 'shadow-[0_0_15px_rgba(59,130,246,0.4)]');
 
+            filterBtns.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
             const filterValue = btn.getAttribute('data-filter');
             let visible = 0;
             portfolioItems.forEach(item => {

@@ -1,4 +1,5 @@
 <?php
+use App\Models\SiteSettings as SiteHeader;
 // Cabeçalho único de todas as páginas públicas. As rotas continuam no MVC.
 $isHome = ($navPage ?? 'home') === 'home';
 $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
@@ -14,6 +15,10 @@ if ($isHome) {
 } else {
     $links[] = ['Contato', $homeLink('contato')];
 }
+$links[]=['Área do cliente',base_url('portal')];
+$headerLogo=SiteHeader::image('logo');
+$whatsapp=SiteHeader::whatsappUrl();
+$contactLink=SiteHeader::contactUrl($homeLink('contato'));
 $flags = static function () use ($escape): void { ?>
     <div class="flex items-center gap-1.5 shrink-0" role="group" aria-label="Idioma do site">
         <?php foreach (['pt' => ['br','Português','pt-BR'], 'en' => ['us','English','en']] as $code => [$flag,$label,$lang]): ?>
@@ -28,17 +33,17 @@ $flags = static function () use ($escape): void { ?>
 <header id="navbar" class="fixed top-0 left-0 w-full z-50 transition-all duration-300 <?= $isHome ? '' : 'bg-bgMain/90 backdrop-blur-xl border-b border-white/5' ?>">
     <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-2 sm:gap-3">
         <a href="<?= $escape($homeLink('inicio')) ?>" class="text-xl sm:text-2xl font-bold flex items-center gap-2 min-w-0 shrink" translate="no">
-            <i class="fa-solid fa-rocket text-primary shrink-0"></i><span class="truncate">PrimeMarke</span>
+            <?php if($headerLogo!==''):?><img class="pm-site-logo" src="<?= $escape($headerLogo) ?>" alt="<?= SiteHeader::html('brand_name') ?>"><?php else:?><i class="fa-solid fa-rocket text-primary shrink-0"></i><span class="truncate"><?= SiteHeader::html('brand_name') ?></span><?php endif;?>
         </a>
-        <nav class="hidden xl:flex items-center gap-4 text-grayLight text-sm font-medium" aria-label="Navegação principal">
+        <nav class="hidden xl:flex items-center gap-3 text-grayLight text-sm font-medium" aria-label="Navegação principal">
             <?php foreach ($links as [$label, $href]): ?>
                 <a href="<?= $escape($href) ?>" class="whitespace-nowrap hover:text-primary transition <?= !$isHome && $label === 'Blog' ? 'text-primary' : '' ?>" <?= !$isHome && $label === 'Blog' ? 'aria-current="page"' : '' ?>><?= $escape($label) ?></a>
             <?php endforeach; ?>
         </nav>
         <div class="hidden xl:flex items-center gap-4 shrink-0">
             <?php $flags(); ?>
-            <a href="<?= $escape($homeLink('contato')) ?>" class="inline-flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-full font-semibold glow-btn text-sm whitespace-nowrap">
-                <i class="fa-brands fa-whatsapp text-lg"></i><span>Falar no WhatsApp</span>
+            <a href="<?= $escape($contactLink) ?>" class="inline-flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-full font-semibold glow-btn text-sm whitespace-nowrap">
+                <i class="<?= $whatsapp!==''?'fa-brands fa-whatsapp':'fa-solid fa-comment' ?> text-lg"></i><span><?= $whatsapp!==''?'Falar no WhatsApp':'Fale conosco' ?></span>
             </a>
         </div>
         <div class="xl:hidden flex items-center gap-2 shrink-0">
@@ -53,8 +58,8 @@ $flags = static function () use ($escape): void { ?>
             <?php foreach ($links as [$label, $href]): ?>
                 <a href="<?= $escape($href) ?>" class="mobile-menu-link px-4 py-3 rounded-lg hover:bg-white/5 transition <?= !$isHome && $label === 'Blog' ? 'bg-primary/10 text-primary' : 'text-grayLight hover:text-white' ?>"><?= $escape($label) ?></a>
             <?php endforeach; ?>
-            <a href="<?= $escape($homeLink('contato')) ?>" class="mobile-menu-link mt-2 inline-flex items-center justify-center gap-2 bg-primary text-white px-5 py-3 rounded-full font-semibold glow-btn">
-                <i class="fa-brands fa-whatsapp"></i><span>Falar no WhatsApp</span>
+            <a href="<?= $escape($contactLink) ?>" class="mobile-menu-link mt-2 inline-flex items-center justify-center gap-2 bg-primary text-white px-5 py-3 rounded-full font-semibold glow-btn">
+                <i class="<?= $whatsapp!==''?'fa-brands fa-whatsapp':'fa-solid fa-comment' ?>"></i><span><?= $whatsapp!==''?'Falar no WhatsApp':'Fale conosco' ?></span>
             </a>
         </nav>
     </div>

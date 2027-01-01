@@ -11,7 +11,7 @@ $techs = implode(', ', $project['technologies'] ?? []);
     data-tech="<?= $esc($techs) ?>" data-link="<?= $esc($project['link']) ?>">
     <div class="relative h-60 overflow-hidden">
         <?php if ($img !== ''): ?>
-        <img src="<?= $esc($img) ?>" alt="<?= $esc($project['title']) ?>" translate="no" loading="lazy"
+        <img src="<?= $esc($img) ?>" alt="<?= $esc(\App\Models\Media::alt((string)($project['image']??''),$project['title'])) ?>" translate="no" loading="lazy"
              class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
         <?php else: ?><div class="w-full h-full bg-bgSec flex items-center justify-center text-primary"><i class="fa-solid fa-laptop-code text-5xl"></i></div><?php endif; ?>
         <div class="absolute inset-0 bg-bgMain/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">

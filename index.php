@@ -1,12 +1,6 @@
 <?php
 declare(strict_types=1);
 // Ponto de entrada da aplicação: compatível com XAMPP/PHP 8.0.
-if (session_status() === PHP_SESSION_NONE) {
-    ini_set('session.use_strict_mode','1');
-    session_name('primemarke_session');
-    session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off','httponly'=>true,'samesite'=>'Lax']);
-    session_start();
-}
 spl_autoload_register(static function (string $class): void {
     $prefix = 'App\\';
     if (strncmp($class, $prefix, strlen($prefix)) !== 0) return;
@@ -25,6 +19,14 @@ $uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $path = substr($uri, strlen($scriptBase));
 $path = '/' . trim($path, '/');
 if ($path === '/index.php' || $path === '/public/index.php') $path = '/';
+// Use a separate, path-scoped customer session; admin and customer logins never share privileges.
+$isPortal = $path === '/portal' || str_starts_with($path, '/portal/');
+if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.use_strict_mode','1');
+    session_name($isPortal?'primemarke_client_session':'primemarke_session');
+    session_set_cookie_params(['lifetime'=>0,'path'=>$isPortal?base_url('portal'):'/','secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off','httponly'=>true,'samesite'=>'Lax']);
+    session_start();
+}
 $router = new App\Core\Router();
 $home = new App\Controllers\HomeController();
 $blog = new App\Controllers\BlogController();
@@ -53,7 +55,115 @@ $router->get('/admin/usuario', [$admin, 'userForm']);
 $router->post('/admin/usuario/salvar', [$admin, 'userSave']);
 $router->get('/admin/perfil', [$admin, 'profile']);
 $router->post('/admin/perfil/salvar', [$admin, 'profileSave']);
+$catalog = new App\Controllers\CatalogController();
+$router->get('/admin/categorias', [$catalog, 'categories']);
+$router->get('/admin/categoria', [$catalog, 'categoryForm']);
+$router->post('/admin/categoria/salvar', [$catalog, 'categorySave']);
+$router->post('/admin/categoria/excluir', [$catalog, 'categoryDelete']);
+$router->get('/admin/midias', [$catalog, 'media']);
+$router->get('/admin/midia', [$catalog, 'mediaForm']);
+$router->post('/admin/midia/salvar', [$catalog, 'mediaSave']);
+$router->post('/admin/midia/excluir', [$catalog, 'mediaDelete']);
+$settings = new App\Controllers\SettingsController();
+$router->get('/admin/configuracoes', [$settings, 'form']);
+$router->post('/admin/configuracoes/salvar', [$settings, 'save']);
+$leads = new App\Controllers\LeadController();
+$router->get('/admin/leads', [$leads, 'index']);
+$router->get('/admin/lead', [$leads, 'detail']);
+$router->post('/admin/lead/salvar', [$leads, 'save']);
+$router->post('/admin/lead/interacao', [$leads, 'interaction']);
+$router->post('/admin/lead/excluir', [$leads, 'delete']);
+$proposals = new App\Controllers\ProposalController();
+$router->get('/admin/propostas', [$proposals, 'index']);
+$router->get('/admin/proposta', [$proposals, 'detail']);
+$router->get('/admin/proposta/pdf', [$proposals, 'adminPdf']);
+$router->post('/admin/proposta/salvar', [$proposals, 'save']);
+$router->post('/admin/proposta/disponibilizar', [$proposals, 'release']);
+$router->post('/admin/proposta/renovar', [$proposals, 'rotate']);
+$router->post('/admin/proposta/cancelar', [$proposals, 'cancel']);
+$router->get('/proposta', [$proposals, 'publicDetail']);
+$router->get('/proposta/pdf', [$proposals, 'publicPdf']);
+$router->post('/proposta/responder', [$proposals, 'respond']);
+
+$clients = new App\Controllers\ClientController();
+$router->get('/admin/clientes', [$clients, 'index']);
+$router->get('/admin/cliente', [$clients, 'detail']);
+$router->post('/admin/cliente/salvar', [$clients, 'save']);
+$router->post('/admin/cliente/vincular', [$clients, 'link']);
+$router->post('/admin/cliente/status', [$clients, 'status']);
+$contracts = new App\Controllers\ContractController();
+$router->get('/admin/contratos', [$contracts, 'index']);
+$router->get('/admin/contrato', [$contracts, 'detail']);
+$router->get('/admin/contrato/pdf', [$contracts, 'pdf']);
+$router->post('/admin/contrato/salvar', [$contracts, 'save']);
+$router->post('/admin/contrato/status', [$contracts, 'status']);
+
+$work = new App\Controllers\WorkProjectController();
+$router->get('/admin/projetos-operacionais', [$work, 'index']);
+$router->get('/admin/projeto-operacional', [$work, 'detail']);
+$router->post('/admin/projeto-operacional/salvar', [$work, 'save']);
+$router->post('/admin/projeto-operacional/acao', [$work, 'action']);
+$router->get('/admin/entrega/baixar', [$work, 'download']);
+
+$portalAdmin = new App\Controllers\PortalAdminController();
+$router->post('/admin/portal/conta', [$portalAdmin, 'account']);
+$router->post('/admin/portal/projeto', [$portalAdmin, 'project']);
+$router->post('/admin/portal/entrega', [$portalAdmin, 'share']);
+$portal = new App\Controllers\PortalController();
+$router->get('/portal', [$portal, 'index']);
+$router->get('/portal/login', [$portal, 'loginForm']);
+$router->post('/portal/login', [$portal, 'login']);
+$router->get('/portal/ativar', [$portal, 'activationForm']);
+$router->post('/portal/ativar', [$portal, 'activate']);
+$router->post('/portal/sair', [$portal, 'logout']);
+$router->get('/portal/projeto', [$portal, 'project']);
+$router->post('/portal/entrega/responder', [$portal, 'review']);
+$router->get('/portal/entrega/baixar', [$portal, 'download']);
+$router->get('/portal/perfil', [$portal, 'profile']);
+$router->post('/portal/perfil/senha', [$portal, 'password']);
+foreach (['admin'=>false,'portal'=>true] as $prefix=>$isClient) {
+    $support = new App\Controllers\SupportController($isClient);
+    $router->get('/'.$prefix.'/solicitacoes',[$support,'index']);
+    $router->get('/'.$prefix.'/solicitacao',[$support,'detail']);
+    $router->get('/'.$prefix.'/solicitacao/nova',[$support,'newForm']);
+    $router->post('/'.$prefix.'/solicitacao/criar',[$support,'create']);
+    $router->post('/'.$prefix.'/solicitacao/responder',[$support,'reply']);
+    $router->get('/'.$prefix.'/solicitacao/anexo',[$support,'download']);
+    $router->post('/'.$prefix.'/solicitacao/'.($isClient?'encerrar':'atualizar'),[$support,$isClient?'close':'update']);
+}
+
+foreach (['admin'=>false,'portal'=>true] as $prefix=>$isClient) {
+    $finance = new App\Controllers\FinanceController($isClient);
+    $router->get('/'.$prefix.'/financeiro',[$finance,'index']);
+    $router->get('/'.$prefix.'/financeiro/cobranca',[$finance,'detail']);
+    $router->get('/'.$prefix.'/financeiro/recibo',[$finance,'receipt']);
+    if (!$isClient) {
+        $router->get('/admin/financeiro/planos',[$finance,'plans']);
+        $router->post('/admin/financeiro/plano/criar',[$finance,'createPlan']);
+        $router->post('/admin/financeiro/plano/acao',[$finance,'planAction']);
+        $router->post('/admin/financeiro/cobranca/acao',[$finance,'action']);
+    }
+}
+
+$expense = new App\Controllers\ExpenseController();
+$router->get('/admin/financeiro/visao',[$expense,'overview']);
+$router->get('/admin/financeiro/despesas',[$expense,'index']);
+$router->get('/admin/financeiro/despesa/nova',[$expense,'newForm']);
+$router->get('/admin/financeiro/despesa',[$expense,'detail']);
+$router->post('/admin/financeiro/despesa/criar',[$expense,'create']);
+$router->post('/admin/financeiro/despesa/acao',[$expense,'action']);
+
+$testimonials = new App\Controllers\TestimonialController();
+$router->get('/portal/avaliacao',[$testimonials,'portalForm']);
+$router->post('/portal/avaliacao/salvar',[$testimonials,'save']);
+$router->post('/portal/avaliacao/retirar',[$testimonials,'withdraw']);
+$router->get('/admin/avaliacoes',[$testimonials,'admin']);
+$router->post('/admin/avaliacao/moderar',[$testimonials,'moderate']);
+
 try {
+    // Do not serve a partially upgraded CMS while the CLI upgrade is pending.
+    $migration=App\Core\Database::pdo()->query("SELECT COUNT(*) FROM schema_migrations WHERE version IN ('09','10','11','12','13','14','15','16','17','17.1','18')")->fetchColumn();
+    if ((int)$migration!==11) throw new App\Core\DatabaseUnavailable('Atualização do Bloco 09/10/11/12/13/14/15/16/17/17.1/18 pendente.');
     $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path);
 } catch (App\Core\AccessDenied $e) {
     http_response_code(403);

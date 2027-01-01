@@ -2,10 +2,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Blog | PrimeMarke</title>
-
-    <meta name="description"
-        content="Conteúdos sobre tecnologia, marketing digital, desenvolvimento web, inteligência artificial e negócios.">
+    <?php $seoPage='blog'; require dirname(__DIR__) . '/shared/seo.php'; ?>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>

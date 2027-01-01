@@ -1,0 +1,6 @@
+<?php
+use App\Core\Csrf;
+$esc=static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');$account=null;$title='Ativação de acesso';ob_start();?>
+<section class="portal-card portal-narrow"><h1>Defina sua senha</h1><p class="portal-muted">Configure o acesso exclusivo à sua conta.</p><?php if($error!==''):?><div class="portal-notice portal-error" role="alert"><?= $esc($error) ?></div><?php endif;?>
+<?php if($token!==''):?><form method="post" action="<?= $esc(base_url('portal/ativar')) ?>" class="portal-form"><input type="hidden" name="token" value="<?= $esc($token) ?>"><input type="hidden" name="_csrf" value="<?= $esc(Csrf::token()) ?>"><label>Nova senha<input type="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password"></label><label>Confirme a senha<input type="password" name="password_confirmation" required minlength="8" maxlength="72" autocomplete="new-password"></label><p class="portal-muted portal-small-text">Use pelo menos 8 caracteres (até 72 bytes) e uma senha exclusiva.</p><button class="portal-button">Ativar acesso</button></form><?php endif;?><a class="portal-link" href="<?= $esc(base_url('portal/login')) ?>">Voltar ao login</a></section>
+<?php $content=ob_get_clean();require __DIR__.'/layout.php';?>

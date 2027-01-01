@@ -1,5 +1,6 @@
 -- PrimeMarke CMS: MySQL 5.7+/8.x or MariaDB 10.4+
 -- Select/create the database before importing. The CLI migration also installs this schema.
+-- After legacy migration, run scripts/upgrade-09.php, scripts/upgrade-10.php and scripts/upgrade-11.php.
 CREATE TABLE IF NOT EXISTS app_state (
     id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
     legacy_migrated_at DATETIME NULL

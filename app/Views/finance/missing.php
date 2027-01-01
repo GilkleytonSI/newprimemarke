@@ -1,0 +1,1 @@
+<?php require __DIR__.'/helpers.php';$title='Registro indisponível';$active='finance';ob_start();?><div class="sup"><section class="sup-card"><h1>Registro indisponível</h1><p>Este registro financeiro não está disponível para sua conta.</p><a class="sup-btn" href="<?= $url('financeiro') ?>">Voltar ao financeiro</a></section></div><?php $content=ob_get_clean();require $finLayout;?>

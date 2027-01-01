@@ -1,3 +1,4 @@
+<?php use App\Models\SiteSettings as Site; ?>
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 
@@ -22,19 +23,18 @@
             <!-- Text Content -->
             <div class="md:w-1/2 flex flex-col items-start" data-aos="fade-up" data-aos-duration="1000">
                 <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-primary text-sm font-semibold mb-6">
-                    <i class="fa-solid fa-bolt"></i> Soluções digitais que elevam sua marca
+                    <i class="fa-solid fa-bolt"></i> <?= Site::html('hero_badge') ?>
                 </div>
                 <h1 class="text-4xl md:text-6xl font-bold leading-tight mb-6">
-                    <span>Transformamos sua presença digital em</span> <br>
+                    <span><?= Site::html('hero_title') ?></span> <br>
                     <span class="text-transparent bg-clip-text bg-gradient-to-r from-lightBlue to-primary"
-                        id="typing-text" translate="no"></span>
+                        id="typing-text" translate="no" data-typing-pt="<?= Site::esc(json_encode(Site::lines(Site::get('hero_phrases_pt')),JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)) ?>" data-typing-en="<?= Site::esc(json_encode(Site::lines(Site::get('hero_phrases_en')),JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)) ?>"><?= Site::esc(Site::lines(Site::get('hero_phrases_pt'))[0]??'') ?></span>
                 </h1>
                 <p class="text-grayLight text-lg mb-8 max-w-lg">
-                    Criamos sites profissionais, landing pages, lojas virtuais e soluções digitais que fazem sua empresa
-                    crescer.
+                    <?= Site::html('hero_description') ?>
                 </p>
                 <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-                    <a href="#contato"
+                    <a href="<?= Site::esc(Site::contactUrl('#contato')) ?>"
                         class="bg-primary text-center text-white px-8 py-3.5 rounded-full font-bold glow-btn">
                         Solicitar orçamento
                     </a>
@@ -61,31 +61,24 @@
     <section id="sobre" class="py-24 bg-bgMain relative border-t border-white/5">
         <div class="container mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
             <div data-aos="fade-right">
-                <h2 class="text-3xl md:text-4xl font-bold mb-6">Somos especialistas em transformar ideias em <span
-                        class="text-primary">presença digital.</span></h2>
+                <h2 class="text-3xl md:text-4xl font-bold mb-6"><?= Site::html('about_title') ?> <span
+                        class="text-primary"><?= Site::html('about_highlight') ?></span></h2>
                 <p class="text-grayLight mb-6 leading-relaxed">
-                    Com experiência, criatividade e estratégia, entregamos performance e atendimento personalizado. Mais
-                    que um site, criamos experiências digitais memoráveis voltadas para a conversão.
+                    <?= Site::html('about_description') ?>
                 </p>
+                <?php if(Site::lines(Site::get('about_features'))):?>
                 <div class="grid grid-cols-2 gap-4">
-                    <div class="flex items-center gap-2"><i class="fa-solid fa-check text-primary"></i> Projetos
-                        personalizados</div>
-                    <div class="flex items-center gap-2"><i class="fa-solid fa-check text-primary"></i> Tecnologia
-                        moderna</div>
-                    <div class="flex items-center gap-2"><i class="fa-solid fa-check text-primary"></i> SEO Avançado
-                    </div>
-                    <div class="flex items-center gap-2"><i class="fa-solid fa-check text-primary"></i> Alta velocidade
-                    </div>
-                    <div class="flex items-center gap-2"><i class="fa-solid fa-check text-primary"></i> 100% Responsivo
-                    </div>
-                    <div class="flex items-center gap-2"><i class="fa-solid fa-check text-primary"></i> Suporte Dedicado
-                    </div>
+                    <?php foreach(Site::lines(Site::get('about_features')) as $feature):?>
+                    <div class="flex items-center gap-2 min-w-0"><i class="fa-solid fa-check text-primary shrink-0"></i><span class="break-words"><?= Site::esc($feature) ?></span></div>
+                    <?php endforeach;?>
                 </div>
+                <?php endif;?>
             </div>
             <div class="relative" data-aos="fade-left">
                 <div class="absolute -inset-4 bg-primary/20 blur-3xl rounded-full"></div>
-                <img src="<?= htmlspecialchars(base_url('public/assets'), ENT_QUOTES, 'UTF-8') ?>/img/computadorPrime.png" alt="Equipe PrimeMarke"
-                    class="rounded-2xl relative z-10 border border-white/10">
+                <?php if(Site::image('about_image')!==''):?>
+                <img src="<?= Site::esc(Site::image('about_image')) ?>" alt="<?= Site::esc(\App\Models\Media::alt(Site::get('about_image'),'Equipe '.Site::get('brand_name'))) ?>" class="rounded-2xl relative z-10 border border-white/10">
+                <?php else:?><div class="glass-card relative z-10 rounded-2xl flex items-center justify-center min-h-[280px]"><i class="fa-solid fa-laptop-code text-7xl text-primary"></i></div><?php endif;?>
             </div>
         </div>
     </section>
@@ -94,8 +87,8 @@
     <section id="servicos" class="py-24 bg-bgSec border-t border-white/5">
         <div class="container mx-auto px-6">
             <div class="text-center mb-16" data-aos="fade-up">
-                <span class="text-primary font-semibold tracking-wider uppercase text-sm">Nossas Soluções</span>
-                <h2 class="text-3xl md:text-4xl font-bold mt-2">Sua presença digital começa aqui</h2>
+                <span class="text-primary font-semibold tracking-wider uppercase text-sm"><?= Site::html('services_badge') ?></span>
+                <h2 class="text-3xl md:text-4xl font-bold mt-2"><?= Site::html('services_title') ?></h2>
             </div>
 
             <div class="grid md:grid-cols-3 gap-8">
@@ -106,9 +99,8 @@
                         class="w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center text-2xl text-primary mb-6">
                         <i class="fa-solid fa-code"></i>
                     </div>
-                    <h3 class="text-xl font-bold mb-3">Desenvolvimento de Sites</h3>
-                    <p class="text-grayLight text-sm">Sites institucionais modernos, rápidos e focados em apresentar sua
-                        marca com excelência.</p>
+                    <h3 class="text-xl font-bold mb-3"><?= Site::html('service_1_title') ?></h3>
+                    <p class="text-grayLight text-sm"><?= Site::html('service_1_description') ?></p>
                 </div>
                 <!-- Card 2 -->
                 <div class="glass-card p-8 rounded-2xl hover-glow transition-all duration-300" data-aos="fade-up"
@@ -117,9 +109,8 @@
                         class="w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center text-2xl text-primary mb-6">
                         <i class="fa-solid fa-rocket"></i>
                     </div>
-                    <h3 class="text-xl font-bold mb-3">Landing Pages</h3>
-                    <p class="text-grayLight text-sm">Páginas de alta performance e copywriting persuasivo, 100% focadas
-                        em conversão.</p>
+                    <h3 class="text-xl font-bold mb-3"><?= Site::html('service_2_title') ?></h3>
+                    <p class="text-grayLight text-sm"><?= Site::html('service_2_description') ?></p>
                 </div>
                 <!-- Card 3 -->
                 <div class="glass-card p-8 rounded-2xl hover-glow transition-all duration-300" data-aos="fade-up"
@@ -128,9 +119,8 @@
                         class="w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center text-2xl text-primary mb-6">
                         <i class="fa-solid fa-store"></i>
                     </div>
-                    <h3 class="text-xl font-bold mb-3">Lojas Virtuais</h3>
-                    <p class="text-grayLight text-sm">E-commerce completo, seguro e otimizado para vender seus produtos
-                        online 24/7.</p>
+                    <h3 class="text-xl font-bold mb-3"><?= Site::html('service_3_title') ?></h3>
+                    <p class="text-grayLight text-sm"><?= Site::html('service_3_description') ?></p>
                 </div>
                 <!-- Card 4 -->
                 <div class="glass-card p-8 rounded-2xl hover-glow transition-all duration-300" data-aos="fade-up"
@@ -139,11 +129,10 @@
                         class="w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center text-2xl text-primary mb-6">
                         <i class="fa-solid fa-book-open"></i>
                     </div>
-                    <h3 class="text-xl font-bold mb-3">Catálogo Digital</h3>
-                    <p class="text-grayLight text-sm">Catálogos online modernos integrados diretamente com o WhatsApp da
-                        sua empresa.</p>
+                    <h3 class="text-xl font-bold mb-3"><?= Site::html('service_4_title') ?></h3>
+                    <p class="text-grayLight text-sm"><?= Site::html('service_4_description') ?></p>
                 </div>
-                <!-- Card 5 - Página de Links -->
+                <!-- Card 5 - <?= Site::html('service_5_title') ?> -->
                 <div class="glass-card p-8 rounded-2xl hover-glow transition-all duration-300" data-aos="fade-up"
                     data-aos-delay="700">
                     <div
@@ -154,8 +143,7 @@
                         Página de Links
                     </h3>
                     <p class="text-grayLight text-sm">
-                        Reúna WhatsApp, Instagram, catálogo, portfólio e outros links em uma página profissional para
-                        colocar na bio do Instagram.
+                        <?= Site::html('service_5_description') ?>
                     </p>
                 </div>
                 <!-- Card 6 -->
@@ -165,8 +153,8 @@
                         class="w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center text-2xl text-primary mb-6">
                         <i class="fa-solid fa-headset"></i>
                     </div>
-                    <h3 class="text-xl font-bold mb-3">Manutenção e Suporte</h3>
-                    <p class="text-grayLight text-sm">Atualizações de segurança, correções.</p>
+                    <h3 class="text-xl font-bold mb-3"><?= Site::html('service_6_title') ?></h3>
+                    <p class="text-grayLight text-sm"><?= Site::html('service_6_description') ?></p>
                 </div>
             </div>
         </div>
@@ -178,34 +166,16 @@
 
             <!-- Título da Seção -->
             <div class="text-center mb-12" data-aos="fade-up">
-                <span class="text-primary font-semibold tracking-wider uppercase text-sm">Nosso Portfólio</span>
-                <h2 class="text-3xl md:text-4xl font-bold mt-2">Projetos que geram resultados</h2>
-                <p class="text-grayLight mt-4 max-w-2xl mx-auto">Explore nossos trabalhos mais recentes. Desenvolvemos
-                    interfaces focadas na experiência do usuário e alta conversão.</p>
+                <span class="text-primary font-semibold tracking-wider uppercase text-sm"><?= Site::html('portfolio_badge') ?></span>
+                <h2 class="text-3xl md:text-4xl font-bold mt-2"><?= Site::html('portfolio_title') ?></h2>
+                <p class="text-grayLight mt-4 max-w-2xl mx-auto"><?= Site::html('portfolio_description') ?></p>
             </div>
 
             <!-- Botões de Filtro -->
             <div class="flex flex-wrap justify-center gap-3 mb-12" data-aos="fade-up" data-aos-delay="100">
-                <button
-                    class="filter-btn bg-primary text-white border border-primary px-6 py-2 rounded-full text-sm font-medium transition-all shadow-[0_0_15px_rgba(59,130,246,0.4)]"
-                    data-filter="all">Todos</button>
-                <button
-                    class="filter-btn glass text-grayLight hover:text-white border border-white/20 hover:border-primary px-6 py-2 rounded-full text-sm font-medium transition-all"
-                    data-filter="sites">Sites</button>
-                <button
-                    class="filter-btn glass text-grayLight hover:text-white border border-white/20 hover:border-primary px-6 py-2 rounded-full text-sm font-medium transition-all"
-                    data-filter="landing-pages">Landing Pages</button>
-                <button
-                    class="filter-btn glass text-grayLight hover:text-white border border-white/20 hover:border-primary px-6 py-2 rounded-full text-sm font-medium transition-all"
-                    data-filter="lojas">Lojas Virtuais</button>
-                <button
-                    class="filter-btn glass text-grayLight hover:text-white border border-white/20 hover:border-primary px-6 py-2 rounded-full text-sm font-medium transition-all"
-                    data-filter="catalogos">Catálogos</button>
-                <button
-                    class="filter-btn glass text-grayLight hover:text-white border border-white/20 hover:border-primary px-6 py-2 rounded-full text-sm font-medium transition-all"
-                    data-filter="pagina-links">
-                    Página de Links
-                </button>
+                <?php foreach (['all'=>'Todos']+\App\Models\Category::labels('project') as $key=>$label): ?>
+                <button type="button" class="filter-btn <?= $key==='all'?'bg-primary text-white border border-primary shadow-[0_0_15px_rgba(59,130,246,0.4)]':'glass text-grayLight hover:text-white border border-white/20 hover:border-primary' ?> px-6 py-2 rounded-full text-sm font-medium transition-all" data-filter="<?= htmlspecialchars($key,ENT_QUOTES,'UTF-8') ?>" aria-pressed="<?= $key==='all'?'true':'false' ?>"><?= htmlspecialchars($label,ENT_QUOTES,'UTF-8') ?></button>
+                <?php endforeach; ?>
             </div>
 
             <!-- Projetos carregados pelo Model (Bloco 05) -->
@@ -217,7 +187,7 @@
             <p id="portfolio-empty" class="text-center text-grayLight <?= $projects ? 'hidden' : '' ?>">Nenhum projeto encontrado.</p>
 
             <div class="text-center mt-12">
-                <a href="#contato"
+                <a href="<?= Site::esc(Site::contactUrl('#contato')) ?>"
                     class="inline-flex items-center gap-2 text-white bg-white/5 border border-white/10 hover:bg-white/10 px-6 py-3 rounded-full font-medium transition-colors">
                     Quer um projeto como esses? Fale conosco <i class="fa-solid fa-arrow-right text-sm"></i>
                 </a>
@@ -234,20 +204,18 @@
             <div class="text-center mb-16" data-aos="fade-up">
 
                 <span class="text-primary font-semibold tracking-wider uppercase text-sm">
-                    Blog PrimeMarke
+                    Blog <span translate="no"><?= Site::html('brand_name') ?></span>
                 </span>
 
                 <h2 class="text-3xl md:text-4xl font-bold mt-2">
-                    Conteúdo para transformar
+                    <?= Site::html('home_blog_title') ?>
                     <span class="text-primary">
-                        ideias em resultados
+                        <?= Site::html('home_blog_highlight') ?>
                     </span>
                 </h2>
 
                 <p class="text-grayLight mt-4 max-w-2xl mx-auto leading-relaxed">
-                    Conteúdos sobre tecnologia, desenvolvimento web,
-                    marketing digital, inteligência artificial e estratégias
-                    para fortalecer a presença digital da sua empresa.
+                    <?= Site::html('home_blog_description') ?>
                 </p>
 
             </div>
@@ -297,28 +265,27 @@
 
                     <span class="text-primary font-semibold text-sm uppercase tracking-wider">
 
-                        Quer colocar sua empresa no digital?
+                        <?= Site::html('home_blog_cta_badge') ?>
 
                     </span>
 
                     <h3 class="text-2xl md:text-3xl font-bold mt-3 mb-4">
 
-                        Transforme conhecimento em resultados para o seu negócio.
+                        <?= Site::html('home_blog_cta_title') ?>
 
                     </h3>
 
                     <p class="text-grayLight max-w-2xl mx-auto mb-8">
 
-                        A PrimeMarke desenvolve sites, landing pages, lojas virtuais,
-                        catálogos e soluções digitais para fortalecer sua presença online.
+                        <?= Site::html('home_blog_cta_description') ?>
 
                     </p>
 
 
-                    <a href="#contato"
+                    <a href="<?= Site::esc(Site::contactUrl('#contato')) ?>"
                         class="inline-flex items-center gap-2 bg-primary text-white px-8 py-3.5 rounded-full font-bold glow-btn">
 
-                        <i class="fa-brands fa-whatsapp"></i>
+                        <i class="<?= Site::whatsappUrl()!==''?'fa-brands fa-whatsapp':'fa-solid fa-envelope' ?>"></i>
 
                         Solicitar orçamento
 
@@ -394,68 +361,42 @@
         </div>
     </section> -->
 
-    <!-- Depoimentos (Swiper) -->
+    <!-- Depoimentos reais, autorizados pelo cliente e moderados pela equipe -->
     <section id="depoimentos" class="py-24 bg-bgSec border-t border-white/5 overflow-hidden">
         <div class="container mx-auto px-6">
-            <div class="text-center mb-16" data-aos="fade-up">
+            <div class="text-center mb-12" data-aos="fade-up">
                 <h2 class="text-3xl md:text-4xl font-bold">O que nossos clientes dizem</h2>
             </div>
-
+            <?php if($testimonials):?>
             <div class="swiper testimonialSwiper" data-aos="fade-up" data-aos-delay="200">
                 <div class="swiper-wrapper pb-12">
-                    <div class="swiper-slide glass p-8 rounded-2xl border border-white/10">
-                        <div class="flex text-primary mb-4 text-sm"><i class="fa-solid fa-star"></i><i
-                                class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
-                                class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
-                        <p class="text-grayLight mb-6 italic">"A PrimeMarke transformou nossa presença digital. O site
-                            ficou incrivelmente rápido e o design transmitiu exatamente o profissionalismo que
-                            queríamos. Nossos leads aumentaram 40%."</p>
-                        <div class="flex items-center gap-4">
-                            <div
-                                class="w-12 h-12 bg-gray-600 rounded-full bg-[url('https://i.pravatar.cc/150?img=11')] bg-cover">
-                            </div>
-                            <div>
-                                <h4 class="font-bold">Carlos Silva</h4>
-                                <span class="text-xs text-grayLight">TechCorp Soluções</span>
+                    <?php foreach($testimonials as $review):?>
+                    <article class="swiper-slide glass p-8 rounded-2xl border border-white/10 pm-testimonial-card">
+                        <div class="flex text-primary mb-4 text-sm" role="img" aria-label="<?= (int)$review['rating'] ?> de 5 estrelas">
+                            <?php for($i=1;$i<=5;$i++):?><i aria-hidden="true" class="<?= $i<=(int)$review['rating']?'fa-solid text-primary':'fa-regular text-grayLight' ?> fa-star"></i><?php endfor;?>
+                        </div>
+                        <p class="text-grayLight mb-6 italic pm-testimonial-quote">“<?= Site::esc($review['testimonial']) ?>”</p>
+                        <div class="flex items-center gap-4 pm-testimonial-author">
+                            <div translate="no" class="pm-testimonial-avatar" aria-hidden="true"><?= Site::esc(\App\Models\Testimonial::initials($review['public_name'])) ?></div>
+                            <div class="min-w-0">
+                                <h4 translate="no" class="font-bold break-words"><?= Site::esc($review['public_name']) ?></h4>
+                                <?php if($review['public_company']!==''):?><span translate="no" class="text-xs text-grayLight break-words"><?= Site::esc($review['public_company']) ?></span><?php endif;?>
                             </div>
                         </div>
-                    </div>
-                    <div class="swiper-slide glass p-8 rounded-2xl border border-white/10">
-                        <div class="flex text-primary mb-4 text-sm"><i class="fa-solid fa-star"></i><i
-                                class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
-                                class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
-                        <p class="text-grayLight mb-6 italic">"Melhor agência que já trabalhamos. O atendimento é
-                            impecável e a landing page que criaram está com uma taxa de conversão altíssima. Super
-                            recomendo!"</p>
-                        <div class="flex items-center gap-4">
-                            <div
-                                class="w-12 h-12 bg-gray-600 rounded-full bg-[url('https://i.pravatar.cc/150?img=47')] bg-cover">
-                            </div>
-                            <div>
-                                <h4 class="font-bold">Juliana Mendes</h4>
-                                <span class="text-xs text-grayLight">Clinica Vita</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="swiper-slide glass p-8 rounded-2xl border border-white/10">
-                        <div class="flex text-primary mb-4 text-sm"><i class="fa-solid fa-star"></i><i
-                                class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
-                                class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
-                        <p class="text-grayLight mb-6 italic">"O e-commerce ficou espetacular. Carrega super rápido,
-                            muito fácil de navegar no celular. Integraram o WhatsApp e facilitou muito nossas vendas."
-                        </p>
-                        <div class="flex items-center gap-4">
-                            <div
-                                class="w-12 h-12 bg-gray-600 rounded-full bg-[url('https://i.pravatar.cc/150?img=68')] bg-cover">
-                            </div>
-                            <div>
-                                <h4 class="font-bold">Roberto Almeida</h4>
-                                <span class="text-xs text-grayLight">Store Prime</span>
-                            </div>
-                        </div>
-                    </div>
+                    </article>
+                    <?php endforeach;?>
                 </div>
                 <div class="swiper-pagination"></div>
+            </div>
+            <?php else:?>
+              <div class="max-w-xl mx-auto text-center glass border border-white/10 rounded-2xl p-8" data-aos="fade-up">
+                <div class="text-primary text-2xl mb-3"><i class="fa-regular fa-star" aria-hidden="true"></i></div>
+                <p class="text-grayLight">Ainda não há depoimentos publicados. Sua experiência pode ser a primeira!</p>
+              </div>
+            <?php endif;?>
+            <div class="mt-10 text-center" data-aos="fade-up">
+                <p class="text-grayLight mb-4">Já é cliente da PrimeMarke? Conte como foi sua experiência.</p>
+                <a href="<?= Site::esc(base_url('portal/avaliacao')) ?>" class="inline-flex items-center justify-center gap-2 rounded-full border border-primary/60 px-6 py-3 font-semibold text-primary hover:bg-primary hover:text-white transition-colors"><i class="fa-solid fa-star" aria-hidden="true"></i> Avaliar minha experiência</a>
             </div>
         </div>
     </section>
@@ -511,12 +452,11 @@
         <div class="absolute inset-0 bg-primary/90 mix-blend-multiply"></div>
         <div class="absolute inset-0 bg-bgMain/60"></div>
         <div class="container mx-auto px-6 relative z-10 text-center" data-aos="zoom-in">
-            <h2 class="text-4xl md:text-5xl font-bold mb-6">Vamos criar um projeto incrível para sua empresa?</h2>
-            <p class="text-lg text-white/80 mb-10 max-w-2xl mx-auto">Sua empresa merece um site que realmente vende.
-                Entre em contato agora e leve seu projeto ao próximo nível.</p>
-            <a href="#"
+            <h2 class="text-4xl md:text-5xl font-bold mb-6"><?= Site::html('contact_title') ?></h2>
+            <p class="text-lg text-white/80 mb-10 max-w-2xl mx-auto"><?= Site::html('contact_description') ?></p>
+            <a href="<?= Site::esc(Site::contactUrl('#contact-form')) ?>"
                 class="inline-block bg-white text-darkBlue px-10 py-4 rounded-full font-bold text-lg shadow-[0_0_30px_rgba(255,255,255,0.3)] hover:scale-105 transition-transform duration-300">
-                <i class="fa-brands fa-whatsapp mr-2"></i> Solicitar Orçamento Agora
+                <i class="<?= Site::whatsappUrl()!==''?'fa-brands fa-whatsapp':'fa-solid fa-envelope' ?> mr-2"></i> Solicitar Orçamento Agora
             </a>
             <?php
             $contactFlash = $_SESSION['contact_flash'] ?? null;
@@ -527,7 +467,7 @@
                     <?= htmlspecialchars($contactFlash['message'], ENT_QUOTES, 'UTF-8') ?>
                 </div>
             <?php endif; ?>
-            <form action="<?= htmlspecialchars(base_url('contato/enviar'), ENT_QUOTES, 'UTF-8') ?>" method="post"
+            <form id="contact-form" action="<?= htmlspecialchars(base_url('contato/enviar'), ENT_QUOTES, 'UTF-8') ?>" method="post"
                 class="max-w-2xl mx-auto mt-10 p-6 md:p-8 bg-bgSec/90 border border-white/20 rounded-2xl text-left shadow-xl">
                 <h3 class="text-2xl font-bold mb-5">Ou solicite seu orçamento pelo formulário</h3>
                 <input type="hidden" name="_csrf" value="<?= htmlspecialchars(\App\Core\Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
@@ -535,10 +475,11 @@
                 <div class="grid md:grid-cols-2 gap-4">
                     <label class="block text-sm">Nome *<input required minlength="2" maxlength="120" name="name" autocomplete="name" class="mt-2 w-full p-3 rounded-lg bg-bgMain border border-white/20 text-white"></label>
                     <label class="block text-sm">E-mail *<input required type="email" maxlength="254" name="email" autocomplete="email" class="mt-2 w-full p-3 rounded-lg bg-bgMain border border-white/20 text-white"></label>
-                    <label class="block text-sm">WhatsApp<input type="tel" maxlength="35" name="phone" autocomplete="tel" class="mt-2 w-full p-3 rounded-lg bg-bgMain border border-white/20 text-white"></label>
-                    <label class="block text-sm">Serviço<select name="service" class="mt-2 w-full p-3 rounded-lg bg-bgMain border border-white/20 text-white"><option value="">Selecione</option><option value="Landing Page">Landing Page</option><option value="Site Institucional">Site Institucional</option><option value="Loja Virtual">Loja Virtual</option><option value="Outros">Outros</option></select></label>
+                    <label class="block text-sm">WhatsApp<input type="tel" maxlength="35" name="phone" autocomplete="tel" placeholder="+55 (81) 90000-0000" class="mt-2 w-full p-3 rounded-lg bg-bgMain border border-white/20 text-white"></label>
+                    <label class="block text-sm">Serviço<select name="service" class="mt-2 w-full p-3 rounded-lg bg-bgMain border border-white/20 text-white"><option value="">Selecione</option><?php foreach(range(1,6) as $n):$serviceName=Site::get('service_'.$n.'_title');?><option value="<?= Site::esc($serviceName) ?>"><?= Site::esc($serviceName) ?></option><?php endforeach;?><option value="Outros">Outros</option></select></label>
                 </div>
                 <label class="block text-sm mt-4">Descreva seu projeto *<textarea required minlength="10" maxlength="3000" rows="4" name="message" class="mt-2 w-full p-3 rounded-lg bg-bgMain border border-white/20 text-white"></textarea></label>
+                <p class="text-xs text-grayLight mt-4">Usaremos seus dados de contato para avaliar e responder à sua solicitação de orçamento.</p>
                 <button type="submit" class="mt-5 w-full bg-primary text-white font-bold py-3 rounded-lg hover:bg-lightBlue transition">Enviar solicitação</button>
             </form>
         </div>
@@ -577,7 +518,7 @@
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-4">
-                    <a href="#contato"
+                    <a href="<?= Site::esc(Site::contactUrl('#contato')) ?>"
                         class="modal-close-link w-full sm:w-auto text-center bg-primary text-white px-8 py-3.5 rounded-full font-bold glow-btn">
                         Quero um projeto parecido
                     </a>

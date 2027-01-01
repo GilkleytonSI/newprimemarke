@@ -48,7 +48,6 @@ final class Article {
         $summary = self::field($input,'summary',600);
         $content = self::field($input,'content',40000);
         $category = self::field($input,'category',40);
-        if (!isset(self::CATEGORIES[$category])) throw new \InvalidArgumentException('Categoria inválida.');
         $author = self::field($input,'author',100);
         $date = self::field($input,'date',10);
         $d = \DateTimeImmutable::createFromFormat('!Y-m-d',$date);
@@ -57,6 +56,7 @@ final class Article {
         $slug = self::slug($requestedSlug !== '' ? $requestedSlug : $title);
         if ($slug === '') throw new \InvalidArgumentException('Informe um título ou endereço válido.');
         $image = ImageUpload::validateUrl(self::field($input,'image',2048,false));
+        $mediaId=(int)($input['media_id']??0);
         $id = self::field($input,'id',60,false);
         if ($id !== '' && !preg_match('/^[a-z0-9-]+$/D',$id)) throw new \InvalidArgumentException('Registro inválido.');
         $new = $id === ''; if ($new) $id=bin2hex(random_bytes(12));
@@ -64,11 +64,13 @@ final class Article {
         $featured = ($input['featured'] ?? false) === true && $published;
         $minutes = max(1,(int)ceil(preg_match_all('/[\p{L}\p{N}]+/u',$content)/200));
         if ($draftOnly && ($published || !empty($input['featured']))) throw new AccessDenied('Editores só podem salvar rascunhos.');
-        Database::write(function(PDO $db) use ($id,$new,$title,$summary,$content,$category,$author,$slug,$date,$image,$published,$featured,$minutes,$requestedSlug,$draftOnly): void {
-            $select=$db->prepare('SELECT id, published, created_at FROM articles WHERE id=?');
+        Database::write(function(PDO $db) use ($id,$new,$title,$summary,$content,$category,$author,$slug,$date,$image,$published,$featured,$minutes,$requestedSlug,$draftOnly,$mediaId): void {
+            $select=$db->prepare('SELECT id, published, created_at, image FROM articles WHERE id=?');
             $select->execute([$id]);$existing=$select->fetch();
             if (!$new && !$existing) throw new \InvalidArgumentException('Artigo não encontrado.');
             if ($draftOnly && $existing && (bool)$existing['published']) throw new AccessDenied('Editores não podem alterar conteúdo publicado.');
+            Category::assertExists($db,'article',$category);
+            Media::attach($db,$image,$mediaId,$title,$existing['image']??'');
             $check=$db->prepare('SELECT id FROM articles WHERE slug=? AND id<>?');
             $finalSlug=$slug;$check->execute([$finalSlug,$id]);
             if ($check->fetchColumn()!==false) {

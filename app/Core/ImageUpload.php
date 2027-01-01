@@ -4,7 +4,7 @@ namespace App\Core;
 
 final class ImageUpload {
     public static function save(array $file, string $folder): string {
-        if (!in_array($folder, ['portfolio','blog'], true)) throw new \InvalidArgumentException('Pasta inválida.');
+        if (!in_array($folder, ['portfolio','blog','media'], true)) throw new \InvalidArgumentException('Pasta inválida.');
         if (($file['error'] ?? -1) !== UPLOAD_ERR_OK || !is_int($file['size'] ?? null) || $file['size'] < 1 || $file['size'] > 3*1024*1024) {
             throw new \InvalidArgumentException('Selecione uma imagem válida de até 3 MB.');
         }
@@ -30,7 +30,7 @@ final class ImageUpload {
     public static function validateUrl(string $url, bool $allowLocal = true): string {
         $url = trim($url);
         if ($url === '') return '';
-        if ($allowLocal && preg_match('~^public/assets/img/(?:portfolio/|blog/)?[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.(?:jpg|jpeg|png|webp)$~iD', $url)) return $url;
+        if ($allowLocal && preg_match('~^public/assets/img/(?:portfolio/|blog/|media/)?[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.(?:jpg|jpeg|png|webp)$~iD', $url)) return $url;
         if (strlen($url) > 2048 || !preg_match('~^https?://~i', $url) || !filter_var($url, FILTER_VALIDATE_URL)) throw new \InvalidArgumentException('Informe uma URL HTTP ou HTTPS válida.');
         return $url;
     }

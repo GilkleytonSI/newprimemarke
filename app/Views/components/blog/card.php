@@ -3,11 +3,11 @@ use App\Models\Article;
 use App\Core\ImageUpload;
 $esc=static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');
 $large=$large??false;$img=ImageUpload::url((string)($post['image']??''));
-$category=Article::CATEGORIES[$post['category']]??$post['category'];
+$category=\App\Models\Category::labels('article')[$post['category']]??$post['category'];
 ?>
 <article class="blog-post blog-item blog-card glass-card border border-white/10 rounded-2xl overflow-hidden hover-glow transition-all duration-300 group <?= $large?'grid lg:grid-cols-2':'flex flex-col h-full' ?>" data-category="<?= $esc($post['category']) ?>" data-blog-category="<?= $esc($post['category']) ?>" data-title="<?= $esc($post['title']) ?>" data-aos="fade-up">
     <div class="relative overflow-hidden <?= $large?'min-h-[270px] lg:min-h-[420px]':'h-56' ?>">
-        <?php if($img!==''):?><img src="<?= $esc($img) ?>" alt="<?= $esc($post['title']) ?>" <?= $large?'':'loading="lazy"' ?> class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+        <?php if($img!==''):?><img src="<?= $esc($img) ?>" alt="<?= $esc(\App\Models\Media::alt((string)($post['image']??''),$post['title'])) ?>" <?= $large?'':'loading="lazy"' ?> class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
         <?php else:?><div class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-darkBlue to-bgSec text-primary"><i class="fa-solid fa-newspaper text-6xl" aria-hidden="true"></i></div><?php endif;?>
         <?php if($large):?><div class="absolute inset-0 bg-gradient-to-t from-bgMain/70 via-transparent to-transparent"></div><span class="absolute top-6 left-6 bg-primary text-white text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-full">Destaque</span><?php endif;?>
     </div>

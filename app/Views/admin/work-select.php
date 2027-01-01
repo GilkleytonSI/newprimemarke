@@ -1,0 +1,9 @@
+<?php
+use App\Models\{Contract,Lead};
+$esc=static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');$title='Novo projeto operacional';$active='work';ob_start();?>
+<div class="mb-4"><a class="pm-link small" href="<?= $esc(base_url('admin/projetos-operacionais')) ?>">Voltar aos projetos</a><h1 class="pm-heading mt-2">Selecione um contrato ativo</h1><p class="pm-muted">Somente contratos vigentes que ainda não possuem projeto.</p></div>
+<section class="pm-card"><form class="d-flex flex-wrap gap-2 mb-3" method="get" action="<?= $esc(base_url('admin/projeto-operacional')) ?>"><input class="form-control" name="q" placeholder="Buscar contrato ou cliente" aria-label="Buscar contrato" value="<?= $esc($q) ?>"><button class="btn btn-primary">Buscar</button></form>
+<?php foreach($listing['items'] as $c):?><div class="pm-proposal-linked"><div><a class="pm-link fw-semibold" href="<?= $esc(base_url('admin/contrato?id='.$c['id'])) ?>"><?= $esc(Contract::ref((int)$c['id']).' · '.$c['title']) ?></a><div class="small pm-muted"><?= $esc($c['client_name'].' · '.Lead::date($c['start_date']).' até '.($c['end_date']?Lead::date($c['end_date']):'indeterminado')) ?></div></div><a class="btn btn-primary btn-sm" href="<?= $esc(base_url('admin/projeto-operacional?contract_id='.$c['id'])) ?>">Criar projeto</a></div><?php endforeach;?>
+<?php if(!$listing['items']):?><p class="pm-muted">Não há contratos vigentes disponíveis para criação de projetos.</p><a class="btn btn-outline-info" href="<?= $esc(base_url('admin/contratos?status=active')) ?>">Ver contratos ativos</a><?php endif;?>
+<?php $paging=$listing;$pagePath='admin/projeto-operacional?'.http_build_query(['q'=>$q]).'&page=';require __DIR__.'/crm-pages.php';?></section>
+<?php $content=ob_get_clean();require __DIR__.'/layout.php';?>

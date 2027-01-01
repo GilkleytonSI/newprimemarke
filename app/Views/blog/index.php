@@ -1,3 +1,4 @@
+<?php use App\Models\SiteSettings as Site; ?>
 <!DOCTYPE html>
 <html lang="pt-BR" class="scroll-smooth">
 
@@ -36,7 +37,7 @@
 
                     <i class="fa-solid fa-newspaper"></i>
 
-                    Blog PrimeMarke
+                    Blog <span translate="no"><?= Site::html('brand_name') ?></span>
 
                 </span>
 
@@ -44,12 +45,12 @@
                 <h1
                     class="text-4xl md:text-6xl font-bold leading-tight mb-6">
 
-                    Ideias, estratégias e tecnologia para
+                    <?= Site::html('blog_title') ?>
 
                     <span
                         class="text-transparent bg-clip-text bg-gradient-to-r from-lightBlue to-primary">
 
-                        fazer sua empresa crescer
+                        <?= Site::html('blog_highlight') ?>
 
                     </span>
 
@@ -59,9 +60,7 @@
                 <p
                     class="text-grayLight text-lg leading-relaxed max-w-2xl mx-auto mb-10">
 
-                    Conteúdos sobre desenvolvimento web, marketing digital,
-                    tecnologia, inteligência artificial e negócios para ajudar
-                    empresas a crescer no ambiente digital.
+                    <?= Site::html('blog_description') ?>
 
                 </p>
 
@@ -137,7 +136,7 @@
                     <span
                         class="text-primary uppercase text-sm font-semibold tracking-wider">
 
-                        PrimeMarke
+                        <span translate="no"><?= Site::html('brand_name') ?></span>
 
                     </span>
 
@@ -145,7 +144,7 @@
                     <h2
                         class="text-3xl md:text-4xl font-bold mt-3 mb-5">
 
-                        Sua empresa está preparada para crescer no digital?
+                        <?= Site::html('blog_cta_title') ?>
 
                     </h2>
 
@@ -153,18 +152,16 @@
                     <p
                         class="text-grayLight max-w-2xl mx-auto mb-8 leading-relaxed">
 
-                        Criamos sites, landing pages, lojas virtuais,
-                        catálogos digitais e soluções personalizadas para
-                        transformar sua presença online.
+                        <?= Site::html('blog_cta_description') ?>
 
                     </p>
 
 
                     <a
-                        href="<?= htmlspecialchars(base_url(), ENT_QUOTES, 'UTF-8') ?>#contato"
+                        href="<?= Site::esc(Site::contactUrl(base_url('#contato'))) ?>"
                         class="inline-flex items-center gap-2 bg-primary text-white px-8 py-4 rounded-full font-bold glow-btn">
 
-                        <i class="fa-brands fa-whatsapp"></i>
+                        <i class="<?= Site::whatsappUrl()!==''?'fa-brands fa-whatsapp':'fa-solid fa-envelope' ?>"></i>
 
                         Solicitar orçamento
 

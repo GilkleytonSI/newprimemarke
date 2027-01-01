@@ -34,6 +34,13 @@ ob_start();
 ['Editar conteúdo publicado','Sim','Sim','Não'],
 ['Publicar, destacar e despublicar','Sim','Sim','Não'],
 ['Excluir conteúdo','Sim','Sim','Não'],
+['Gerenciar categorias','Sim','Sim','Não'],
+['Consultar e enviar mídias','Sim','Sim','Sim'],
+['Editar e remover mídias','Sim','Sim','Não'],
+['Configurações gerais do site','Sim','Não','Não'],
+['Consultar e gerenciar leads','Sim','Sim','Não'],
+['Gerenciar propostas e PDFs','Sim','Sim','Não'],
+['Excluir leads e histórico','Sim','Não','Não'],
 ['Cadastrar e gerenciar usuários','Sim','Não','Não'],
 ['Alterar o próprio perfil e senha','Sim','Sim','Sim']
 ] as $rule):?><tr><?php foreach($rule as $i=>$value):?><td class="<?= $i===0?'':($value==='Sim'?'text-info':'pm-muted') ?>"><?= $esc($value) ?></td><?php endforeach;?></tr><?php endforeach;?>

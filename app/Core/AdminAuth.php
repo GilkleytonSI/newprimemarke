@@ -38,13 +38,13 @@ final class AdminAuth {
         $valid=password_verify($password,$hash);
         if (!$row || !$row['active'] || !$valid) return false;
         session_regenerate_id(true);
-        unset($_SESSION['pm_admin'],$_SESSION['csrf_token']);
+        unset($_SESSION['pm_admin'],$_SESSION['csrf_token'],$_SESSION['proposal_share'],$_SESSION['portal_invite_once']);
         $_SESSION['pm_user_id']=$row['id'];$_SESSION['pm_user_version']=$row['session_version'];
         self::$loaded=false;self::$current=null;
         return true;
     }
     public static function logout(): void {
-        unset($_SESSION['pm_admin'],$_SESSION['pm_user_id'],$_SESSION['pm_user_version'],$_SESSION['csrf_token'],$_SESSION['pm_flash']);
+        unset($_SESSION['pm_admin'],$_SESSION['pm_user_id'],$_SESSION['pm_user_version'],$_SESSION['csrf_token'],$_SESSION['pm_flash'],$_SESSION['proposal_share'],$_SESSION['portal_invite_once']);
         self::$current=null;self::$loaded=true;
         session_regenerate_id(true);
     }
