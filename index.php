@@ -73,6 +73,14 @@ $router->get('/admin/lead', [$leads, 'detail']);
 $router->post('/admin/lead/salvar', [$leads, 'save']);
 $router->post('/admin/lead/interacao', [$leads, 'interaction']);
 $router->post('/admin/lead/excluir', [$leads, 'delete']);
+$catalog = new App\Controllers\CommercialCatalogController();
+$router->get('/admin/catalogo-comercial',[$catalog,'index']);
+$router->get('/admin/catalogo-comercial/item',[$catalog,'detail']);
+$router->post('/admin/catalogo-comercial/item/salvar',[$catalog,'save']);
+$router->get('/admin/catalogo-comercial/categorias',[$catalog,'categories']);
+$router->get('/admin/catalogo-comercial/categoria',[$catalog,'category']);
+$router->post('/admin/catalogo-comercial/categoria/salvar',[$catalog,'saveCategory']);
+$router->get('/admin/catalogo-comercial/buscar',[$catalog,'lookup']);
 $proposals = new App\Controllers\ProposalController();
 $router->get('/admin/propostas', [$proposals, 'index']);
 $router->get('/admin/proposta', [$proposals, 'detail']);
@@ -177,10 +185,21 @@ foreach (['admin'=>false,'portal'=>true] as $prefix=>$isClient) {
     }
 }
 
+foreach (['admin'=>false,'portal'=>true] as $prefix=>$isClient) {
+    $services = new App\Controllers\RecurringServiceController($isClient);
+    $router->get('/'.$prefix.'/servicos',[$services,'index']);
+    $router->get('/'.$prefix.'/servico',[$services,'detail']);
+    if (!$isClient) {
+        $router->get('/admin/servico/novo',[$services,'newForm']);
+        $router->post('/admin/servico/salvar',[$services,'save']);
+        $router->post('/admin/servico/acao',[$services,'action']);
+    }
+}
+
 try {
     // Do not serve a partially upgraded CMS while the CLI upgrade is pending.
-    $migration=App\Core\Database::pdo()->query("SELECT COUNT(*) FROM schema_migrations WHERE version IN ('09','10','11','12','13','14','15','16','17','17.1','18','19','20')")->fetchColumn();
-    if ((int)$migration!==13) throw new App\Core\DatabaseUnavailable('Atualização do Bloco 09/10/11/12/13/14/15/16/17/17.1/18/19/20 pendente.');
+    $migration=App\Core\Database::pdo()->query("SELECT COUNT(*) FROM schema_migrations WHERE version IN ('09','10','11','12','13','14','15','16','17','17.1','18','19','20','21','22')")->fetchColumn();
+    if ((int)$migration!==15) throw new App\Core\DatabaseUnavailable('Atualização do Bloco 09/10/11/12/13/14/15/16/17/17.1/18/19/20/21/22 pendente.');
     $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path);
 } catch (App\Core\AccessDenied $e) {
     http_response_code(403);

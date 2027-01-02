@@ -1,3 +1,19 @@
+# PrimeMarke MVC — Bloco 22: Catálogo de Serviços e Precificação Comercial
+
+Consulte LEIA-ME-BLOCO-22.md. Para atualizar uma instalação existente, use o ZIP incremental e importe somente upgrade-22.sql. Em instalação nova, siga os passos históricos e aplique as migrações na ordem até 22.
+
+# PrimeMarke MVC — Bloco 21: Gestão de Serviços Recorrentes e Renovações
+
+Consulte LEIA-ME-BLOCO-21.md. Para uma instalação nova siga as etapas históricas, aplique as migrações 09 até 20 e depois 21. Para ambiente existente use apenas o pacote incremental.
+
+# PrimeMarke MVC — Bloco 20: Agenda Comercial e Operacional
+
+Consulte LEIA-ME-BLOCO-20.md para atualizar. O pacote completo é uma base de código para XAMPP; em uma instalação nova, siga os passos históricos, aplique as migrações 09 a 19 e depois 20. Para ambiente existente use somente o ZIP incremental.
+
+# PrimeMarke MVC — Bloco 19: Central de Notificações e Alertas
+
+Antes de atualizar um ambiente existente, consulte LEIA-ME-BLOCO-19.md e use o ZIP incremental. Para uma instalação nova, siga os passos históricos abaixo, depois execute scripts/upgrade-19.php. Não sobrescreva storage ou configuração local de uma instalação existente.
+
 # PrimeMarke MVC — Bloco 18: Avaliações de Clientes e Depoimentos
 
 ## Atualização do Bloco 17.1 (projeto existente)

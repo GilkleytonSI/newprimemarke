@@ -1,6 +1,6 @@
 <?php
 use App\Core\Csrf;
-use App\Models\{Proposal,Lead,SiteSettings};
+use App\Models\{Proposal,Lead,SiteSettings,CommercialCatalog};
 $esc=static fn($v)=>htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
 $id=$proposal?(int)$proposal['id']:0;$stage=$proposal?$proposal['effective']:'draft';$editable=$stage==='draft';
 $title=$id?'Proposta '.Proposal::ref($id):'Nova proposta';$active='proposals';$csrf=Csrf::token();
@@ -15,6 +15,8 @@ $renderItem=static function($i,array $item)use($esc){?>
   <label class="form-label">Valor unitário (R$) *<input class="form-control" inputmode="decimal" maxlength="15" required name="items[<?= $i ?>][unit]" data-item-field="unit" value="<?= $esc($item['unit']??'0,00') ?>"></label>
   <div class="pm-proposal-item-total"><span class="small pm-muted">Total do item</span><strong data-item-total>R$ 0,00</strong></div>
  </div>
+ <?php foreach(['catalog_id','catalog_revision','source_item_id'] as $field):?><input type="hidden" data-item-field="<?= $esc($field) ?>" name="items[<?= $i ?>][<?= $esc($field) ?>]" value="<?= $esc(!empty($item['catalog_id'])?($item[$field]??''):'') ?>"><?php endforeach;?>
+ <div class="cm-origin" data-catalog-origin <?= empty($item['catalog_id'])?'hidden':'' ?>><span data-catalog-info><?php if(!empty($item['catalog_id'])):?><?= $esc(CommercialCatalog::ref((int)$item['catalog_id']).' · Versão '.($item['catalog_revision']??'')) ?><?php if(isset($item['reference_price_cents'],$item['reference_cost_cents'])):?> · Referência: <?= $esc(Proposal::money((int)$item['reference_price_cents'])) ?> · Custo: <?= $esc(Proposal::money((int)$item['reference_cost_cents'])) ?><?php endif;?><?php endif;?></span><button class="btn btn-outline-secondary btn-sm" type="button" data-catalog-detach>Desvincular</button></div>
 </div>
 <?php };
 ob_start();
@@ -40,6 +42,21 @@ ob_start();
 <label class="form-label pm-lead-wide">Condições e observações<textarea class="form-control" name="terms" maxlength="4000" rows="4"><?= $esc($values['terms']) ?></textarea></label>
 </div></section>
 <section class="pm-card mb-3"><div class="pm-lead-heading mb-3"><h2 class="h5 mb-0">Itens da proposta</h2><button type="button" class="btn btn-outline-secondary btn-sm" data-add-item><i class="fa-solid fa-plus"></i> Adicionar item</button></div><datalist id="proposal-services"><?php foreach($services as $v):?><option value="<?= $esc($v) ?>"><?php endforeach;?></datalist>
+<?php if(\App\Core\AdminAuth::can('commercial.manage')):?>
+<div class="cm-picker" data-catalog-picker data-catalog-url="<?= $esc(base_url('admin/catalogo-comercial/buscar')) ?>">
+ <div class="pm-lead-heading mb-2"><strong><i class="fa-solid fa-boxes-stacked me-1"></i> Adicionar do catálogo</strong><a class="pm-link small" target="_blank" rel="noopener" href="<?= $esc(base_url('admin/catalogo-comercial')) ?>">Gerenciar catálogo</a></div>
+ <div class="cm-picker-grid">
+  <label class="form-label cm-wide">Buscar serviço, pacote ou adicional<input class="form-control" data-catalog-q placeholder="Nome ou referência" maxlength="180"></label>
+  <label class="form-label">Tipo<select class="form-select" data-catalog-kind><option value="">Todos</option><?php foreach(CommercialCatalog::KINDS as $k=>$v):?><option value="<?= $esc($k) ?>"><?= $esc($v) ?></option><?php endforeach;?></select></label>
+  <label class="form-label">Categoria<select class="form-select" data-catalog-category><option value="">Todas</option><?php foreach($catalogCategories as $c):?><option value="<?= (int)$c['id'] ?>"><?= $esc($c['name']) ?></option><?php endforeach;?></select></label>
+  <label class="form-label cm-wide">Item encontrado<select class="form-select" data-catalog-results><option value="">Selecione um item</option></select></label>
+  <label class="form-label cm-wide">Inserir em<select class="form-select" data-catalog-target><option value="">Novo item</option></select></label>
+ </div>
+ <div class="d-flex flex-wrap gap-2 align-items-center"><button class="btn btn-outline-secondary btn-sm" type="button" data-catalog-search>Buscar</button><button class="btn btn-outline-secondary btn-sm" type="button" data-catalog-prev disabled aria-label="Página anterior">Anterior</button><button class="btn btn-outline-secondary btn-sm" type="button" data-catalog-next disabled aria-label="Próxima página">Próxima</button><button class="btn btn-primary btn-sm" type="button" data-catalog-apply disabled>Aplicar item</button></div>
+ <div class="small pm-muted mt-2" role="status" data-catalog-message>Carregando catálogo…</div>
+ <p class="small pm-muted mt-2 mb-0">A referência fica registrada na proposta. O valor negociado pode ser ajustado; custos são internos.</p>
+</div>
+<?php endif;?>
 <div data-proposal-items><?php foreach(array_values($values['items']) as $i=>$item)$renderItem($i,$item);?></div><template data-proposal-template><?php $renderItem(0,['title'=>'','description'=>'','quantity'=>'1','unit'=>'0,00']);?></template><p class="small pm-muted mb-0 mt-2">Até 20 itens. Use valores sem separador de milhar: 1250,00.</p></section>
 </div><div class="min-w-0">
 <section class="pm-card mb-3 pm-proposal-summary"><h2 class="h5 mb-3">Investimento</h2><label class="form-label" for="discount-type">Desconto</label><select class="form-select mb-3" id="discount-type" name="discount_type"><?php foreach(Proposal::DISCOUNTS as $key=>$label):?><option value="<?= $esc($key) ?>" <?= $values['discount_type']===$key?'selected':'' ?>><?= $esc($label) ?></option><?php endforeach;?></select><label class="form-label" for="discount-value">Valor ou percentual</label><input class="form-control mb-3" id="discount-value" name="discount_value" maxlength="15" inputmode="decimal" value="<?= $esc($values['discount_value']) ?>">
@@ -52,6 +69,9 @@ ob_start();
 <?php else:?>
 <section class="pm-card mb-3"><h2 class="h4"><?= $esc($proposal['title']) ?></h2><?php require dirname(__DIR__).'/proposal/document.php';?></section>
 <?php endif;?>
+<?php if($id&&\App\Core\AdminAuth::can('commercial.manage')):
+$linked=array_values(array_filter($proposal['items'],static fn($i)=>!empty($i['catalog_id'])));$cost=0;foreach($linked as $i)$cost+=(int)$i['reference_cost_cents']*(int)$i['quantity'];$allLinked=count($linked)===count($proposal['items']);$actualMargin=$allLinked?CommercialCatalog::margin((int)$proposal['total_cents'],$cost):null;
+if($linked):?><section class="pm-card mb-3"><h2 class="h5">Análise comercial interna · versão salva</h2><div class="cm-price-metrics"><div><small>Custo de referência (<?= count($linked) ?>/<?= count($proposal['items']) ?> itens)</small><strong><?= $esc(Proposal::money($cost)) ?></strong></div><div><small>Margem bruta estimada após desconto</small><strong><?= $actualMargin===null?'Indisponível':$esc(number_format($actualMargin,2,',','.').'%') ?></strong></div></div><?php if(!$allLinked):?><p class="small pm-muted">Existem itens livres sem custo registrado; a margem total não pode ser estimada.</p><?php endif;?><div class="table-responsive"><table class="table pm-table"><thead><tr><th>Origem</th><th>Versão</th><th>Preço de referência/un.</th><th>Custo estimado/un.</th><th>Preço negociado/un.</th></tr></thead><tbody><?php foreach($linked as $i):?><tr><td><a class="pm-link" href="<?= $esc(base_url('admin/catalogo-comercial/item?id='.$i['catalog_id'])) ?>"><?= $esc(CommercialCatalog::ref((int)$i['catalog_id']).' · '.$i['catalog_title']) ?></a></td><td><?= (int)$i['catalog_revision'] ?></td><td><?= $esc(Proposal::money((int)$i['reference_price_cents'])) ?></td><td><?= $esc(Proposal::money((int)$i['reference_cost_cents'])) ?></td><td><?= $esc(Proposal::money((int)$i['unit_cents'])) ?></td></tr><?php endforeach;?></tbody></table></div><small class="pm-muted">Somente administrativo. Os dados acima não aparecem no PDF ou no link do cliente.</small></section><?php endif;endif;?>
 <?php if($id):?>
 <div class="pm-proposal-editor">
  <div class="min-w-0">

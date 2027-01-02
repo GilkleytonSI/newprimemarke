@@ -38,7 +38,7 @@ final class Proposal {
   $terms=self::text($d,'terms',4000,false,true);
   $raw=$d['items']??null;
   if(!is_array($raw)||count($raw)<1||count($raw)>20)throw new \InvalidArgumentException('Informe de 1 a 20 itens.');
-  $items=[];$subtotal=0;
+  $items=[];$links=[];$subtotal=0;$usedSources=[];
   foreach($raw as $row){
    if(!is_array($row))throw new \InvalidArgumentException('Item inválido.');
    $name=self::text($row,'title',120,true);$description=self::text($row,'description',600,false,true);
@@ -48,6 +48,14 @@ final class Proposal {
    $line=(int)$qty*$unit;$subtotal+=$line;
    if($subtotal>self::MAX_SUBTOTAL)throw new \InvalidArgumentException('Subtotal acima do limite do módulo.');
    $items[]=['title'=>$name,'description'=>$description,'quantity'=>(int)$qty,'unit_cents'=>$unit,'total_cents'=>$line];
+   $ids=[];foreach(['catalog_id','catalog_revision','source_item_id'] as $key){
+    $rawId=self::text($row,$key,18);$ids[$key]=$rawId===''?0:CommercialCatalog::id($rawId);
+    if($rawId!==''&&!$ids[$key])throw new \InvalidArgumentException('Identificador de catálogo inválido.');
+   }
+   if(($ids['catalog_id']>0)!==($ids['catalog_revision']>0)||(!$ids['catalog_id']&&$ids['source_item_id']))throw new \InvalidArgumentException('Referência de catálogo incompleta.');
+   if($ids['source_item_id']){if(isset($usedSources[$ids['source_item_id']]))throw new \InvalidArgumentException('O mesmo vínculo anterior foi enviado mais de uma vez.');$usedSources[$ids['source_item_id']]=true;}
+   $links[]=$ids;
+
   }
   $type=self::text($d,'discount_type',12,true);
   if(!isset(self::DISCOUNTS[$type]))throw new \InvalidArgumentException('Tipo de desconto inválido.');
@@ -55,7 +63,7 @@ final class Proposal {
   $value=$type==='none'?0:self::number($rawDiscount===''?'0':$rawDiscount,$type==='percent'?10000:self::MAX_SUBTOTAL);
   $discount=$type==='percent'?intdiv($subtotal*$value+5000,10000):$value;
   if($discount>$subtotal)throw new \InvalidArgumentException('O desconto não pode superar o subtotal.');
-  return ['data'=>['title'=>$title,'valid_until'=>$valid,'delivery'=>$delivery,'payment_terms'=>$payment,'terms'=>$terms,'subtotal_cents'=>$subtotal,'discount_type'=>$type,'discount_value'=>$value,'discount_cents'=>$discount,'total_cents'=>$subtotal-$discount],'items'=>$items];
+  return ['data'=>['title'=>$title,'valid_until'=>$valid,'delivery'=>$delivery,'payment_terms'=>$payment,'terms'=>$terms,'subtotal_cents'=>$subtotal,'discount_type'=>$type,'discount_value'=>$value,'discount_cents'=>$discount,'total_cents'=>$subtotal-$discount],'items'=>$items,'links'=>$links];
  }
  private static function actor(string $permission='proposals.manage'):array{
   $actor=AdminAuth::user(true);
@@ -93,25 +101,44 @@ final class Proposal {
  private static function row(PDO $db,int $id):?array{
   $s=$db->prepare('SELECT * FROM proposals WHERE id=?');$s->execute([$id]);$p=$s->fetch();return $p?:null;
  }
- private static function hydrate(PDO $db,array $p):array{
-  $s=$db->prepare('SELECT title,description,quantity,unit_cents,total_cents FROM proposal_items WHERE proposal_id=? ORDER BY position,id');$s->execute([$p['id']]);
+ private static function hydrate(PDO $db,array $p,bool $withCatalog=false):array{
+  // Public proposals and contract/PDF generation keep the original public projection.
+  $sql=$withCatalog?'SELECT i.title,i.description,i.quantity,i.unit_cents,i.total_cents,i.id source_item_id,l.catalog_id,l.catalog_revision,l.catalog_title,l.catalog_kind,l.billing_unit,l.reference_price_cents,l.reference_cost_cents FROM proposal_items i LEFT JOIN proposal_catalog_links l ON l.proposal_item_id=i.id WHERE i.proposal_id=? ORDER BY i.position,i.id':'SELECT title,description,quantity,unit_cents,total_cents FROM proposal_items WHERE proposal_id=? ORDER BY position,id';
+  $s=$db->prepare($sql);$s->execute([$p['id']]);
   $p['items']=$s->fetchAll();$p['snapshot']=json_decode($p['snapshot'],true,512,JSON_THROW_ON_ERROR);$p['effective']=self::effective($p);
   unset($p['token_hash']);return $p;
  }
- public static function find(int $id):?array{$db=Database::pdo();$p=self::row($db,$id);return $p?self::hydrate($db,$p):null;}
+ public static function find(int $id,bool $withCatalog=false):?array{$db=Database::pdo();$p=self::row($db,$id);return $p?self::hydrate($db,$p,$withCatalog):null;}
  public static function publicFind(string $token):?array{
   if(!preg_match('/^[a-f0-9]{64}$/D',$token))return null;
   $db=Database::pdo();$s=$db->prepare("SELECT * FROM proposals WHERE token_hash=? AND status<>'draft'");$s->execute([hash('sha256',$token)]);$row=$s->fetch();
   return $row?self::hydrate($db,$row):null;
  }
- private static function persistItems(PDO $db,int $id,array $items):void{
+ private static function persistItems(PDO $db,int $id,array $items,array $links,bool $existing):void{
+  // Read previous snapshots before replacing draft rows (cascade removes only draft origins).
+  $origins=[];
+  foreach($links as $position=>$link){
+   if($link['catalog_id']){
+    self::actor('commercial.manage');
+    $origin=CommercialCatalog::resolveOrigin($db,$existing?$id:0,$link);
+    $items[$position]['description']=CommercialCatalog::lineDescription($items[$position]['description'],$origin['billing_unit']);
+    $origins[$position]=$origin;
+   }
+  }
   $s=$db->prepare('DELETE FROM proposal_items WHERE proposal_id=?');$s->execute([$id]);
   $s=$db->prepare('INSERT INTO proposal_items(proposal_id,position,title,description,quantity,unit_cents,total_cents) VALUES (?,?,?,?,?,?,?)');
-  foreach($items as $position=>$row)$s->execute([$id,$position,...array_values($row)]);
+  $linkStmt=$db->prepare('INSERT INTO proposal_catalog_links(proposal_item_id,catalog_id,catalog_revision,catalog_title,catalog_kind,billing_unit,reference_price_cents,reference_cost_cents) VALUES (?,?,?,?,?,?,?,?)');
+  foreach($items as $position=>$row){
+   $s->execute([$id,$position,...array_values($row)]);
+   if(isset($origins[$position])){
+    $itemId=(int)$db->lastInsertId();$o=$origins[$position];
+    $linkStmt->execute([$itemId,$o['catalog_id'],$o['catalog_revision'],$o['catalog_title'],$o['catalog_kind'],$o['billing_unit'],$o['reference_price_cents'],$o['reference_cost_cents']]);
+   }
+  }
  }
  public static function save(int $id,int $leadId,int $revision,array $input):int{
-  $validated=self::validate($input);$data=$validated['data'];$items=$validated['items'];
-  return Database::write(static function(PDO $db)use($id,$leadId,$revision,$data,$items):int{
+  $validated=self::validate($input);$data=$validated['data'];$items=$validated['items'];$links=$validated['links'];
+  return Database::write(static function(PDO $db)use($id,$leadId,$revision,$data,$items,$links):int{
    $actor=self::actor();
    if($id){
     $old=self::row($db,$id);
@@ -125,9 +152,9 @@ final class Proposal {
     $s->execute([$leadId,...array_values($data),$snapshot,$actor['id']]);$id=(int)$db->lastInsertId();
     self::event($db,$id,$actor,'created','Rascunho criado.');
     self::leadEvent($db,$leadId,$id,$actor,'Proposta comercial criada.');
-    self::persistItems($db,$id,$items);return $id;
+    self::persistItems($db,$id,$items,$links,false);return $id;
    }
-   self::persistItems($db,$id,$items);self::event($db,$id,$actor,'edited','Rascunho atualizado.');
+   self::persistItems($db,$id,$items,$links,true);self::event($db,$id,$actor,'edited','Rascunho atualizado.');
    return $id;
   });
  }

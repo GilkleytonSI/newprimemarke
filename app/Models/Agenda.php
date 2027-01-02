@@ -14,7 +14,7 @@ final class Agenda {
     public const PRIORITIES=['low'=>'Baixa','normal'=>'Normal','high'=>'Alta'];
     public const RELATIONS=['lead'=>'Lead','client'=>'Cliente','proposal'=>'Proposta','contract'=>'Contrato','project'=>'Projeto','support'=>'Solicitação'];
     public const REMINDERS=[0=>'No dia',1=>'1 dia antes',3=>'3 dias antes',7=>'7 dias antes'];
-    public const SOURCES=['manual'=>'Compromissos','lead'=>'Retornos de leads','proposal'=>'Validade de propostas','contract'=>'Vencimentos de contratos','project'=>'Prazos de projetos','task'=>'Prazos de tarefas','delivery'=>'Prazos de entregas','support'=>'Solicitações','receivable'=>'Contas a receber','payable'=>'Contas a pagar'];
+    public const SOURCES=['manual'=>'Compromissos','lead'=>'Retornos de leads','proposal'=>'Validade de propostas','contract'=>'Vencimentos de contratos','project'=>'Prazos de projetos','task'=>'Prazos de tarefas','delivery'=>'Prazos de entregas','support'=>'Solicitações','receivable'=>'Contas a receber','payable'=>'Contas a pagar','service'=>'Renovações de serviços'];
     public static function tz():DateTimeZone{return new DateTimeZone('America/Fortaleza');}
     public static function now():DateTimeImmutable{return new DateTimeImmutable('now',self::tz());}
     public static function month(string $v):DateTimeImmutable{
@@ -128,6 +128,7 @@ final class Agenda {
     public static function deadlineQueries(?int $client):array{
         $portal=$client!==null;$a=$portal?'portal/':'admin/';
         $queries=[
+            'service'=>["SELECT s.id,s.title label,s.next_due due_day,s.owner_id owner_id FROM recurring_services s JOIN clients c ON c.id=s.client_id WHERE s.status='active' AND c.status='active'".($portal?' AND s.client_id=? AND s.portal_visible=1':''),$a.'servico?id='],
             'project'=>["SELECT w.id,w.title label,w.due_date due_day,w.owner_id owner_id FROM work_projects w JOIN contracts c ON c.id=w.contract_id LEFT JOIN portal_projects pp ON pp.project_id=w.id WHERE w.status IN ('planned','in_progress','paused')".($portal?' AND c.client_id=? AND pp.visible=1':''),$a.($portal?'projeto':'projeto-operacional').'?id='],
             'support'=>["SELECT t.id,t.subject label,t.due_date due_day,t.assigned_to owner_id FROM support_tickets t LEFT JOIN portal_projects pp ON pp.project_id=t.project_id WHERE t.status NOT IN ('resolved','closed')".($portal?' AND t.client_id=? AND (t.project_id IS NULL OR pp.visible=1)':''),$a.'solicitacao?id='],
             'receivable'=>["SELECT r.id,r.description label,r.due_date due_day,NULL owner_id FROM finance_receivables r JOIN finance_plans f ON f.id=r.plan_id JOIN contracts c ON c.id=f.contract_id WHERE r.cancelled=0 AND r.amount_cents>COALESCE((SELECT SUM(x.amount_cents) FROM finance_payments x WHERE x.receivable_id=r.id AND x.reversed_at IS NULL),0)".($portal?' AND c.client_id=?':''),$a.'financeiro/cobranca?id='],

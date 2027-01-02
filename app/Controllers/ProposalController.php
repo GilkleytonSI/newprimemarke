@@ -3,7 +3,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\{AdminAuth,Csrf,View,ProposalPdf};
-use App\Models\{Proposal,Lead,SiteSettings};
+use App\Models\{Proposal,Lead,SiteSettings,CommercialCatalog};
 
 final class ProposalController {
  private function secure(bool $admin=true):void{
@@ -29,13 +29,17 @@ final class ProposalController {
  }
  private function valuesFor(array $p):array{
   $v=$p;$v['discount_value']=Proposal::decimal((int)$p['discount_value']);
-  $v['items']=array_map(static fn($item)=>['title'=>$item['title'],'description'=>$item['description'],'quantity'=>(string)$item['quantity'],'unit'=>Proposal::decimal((int)$item['unit_cents'])],$p['items']);
+  $v['items']=array_map(static function($item){
+   $row=['title'=>$item['title'],'description'=>$item['description'],'quantity'=>(string)$item['quantity'],'unit'=>Proposal::decimal((int)$item['unit_cents'])];
+   if(!empty($item['catalog_id']))foreach(['catalog_id','catalog_revision','source_item_id','catalog_title','catalog_kind','billing_unit','reference_price_cents','reference_cost_cents'] as $k)$row[$k]=$item[$k]??'';
+   return $row;
+  },$p['items']);
   return $v;
  }
  private function submitted(array $input):array{
   $v=[];foreach(['title','valid_until','delivery','payment_terms','terms','discount_type','discount_value'] as $k)$v[$k]=$this->param($input,$k);
   $v['items']=[];$rows=$input['items']??[];if(is_array($rows))foreach(array_slice($rows,0,20) as $r)if(is_array($r)){
-   $item=[];foreach(['title','description','quantity','unit'] as $k)$item[$k]=$this->param($r,$k,600);$v['items'][]=$item;
+   $item=[];foreach(['title','description','quantity','unit','catalog_id','catalog_revision','source_item_id'] as $k)$item[$k]=$this->param($r,$k,600);$v['items'][]=$item;
   }
   if(!$v['items'])$v['items'][]=['title'=>'','description'=>'','quantity'=>'1','unit'=>'0,00'];
   return $v;
@@ -47,12 +51,12 @@ final class ProposalController {
    $url=base_url('proposta?token='.$share['token']);$public=SiteSettings::get('site_url');
    $configured=$public!==''?rtrim($public,'/').'/proposta?token='.$share['token']:'';
   }else{$url='';$configured='';}
-  View::render('admin/proposal-form',['proposal'=>$p,'lead'=>$lead,'values'=>$values,'history'=>$p?Proposal::timeline((int)$p['id']):[],'shareUrl'=>$url,'configuredUrl'=>$configured,'flash'=>$this->flash(),'error'=>$error]);
+  View::render('admin/proposal-form',['catalogCategories'=>AdminAuth::can('commercial.manage')?CommercialCatalog::categories(true):[],'proposal'=>$p,'lead'=>$lead,'values'=>$values,'history'=>$p?Proposal::timeline((int)$p['id']):[],'shareUrl'=>$url,'configuredUrl'=>$configured,'flash'=>$this->flash(),'error'=>$error]);
  }
  public function detail():void{
   $this->secure();
   if(array_key_exists('id',$_GET)){
-   $id=$this->id($_GET,'id');$p=$id?Proposal::find($id):null;
+   $id=$this->id($_GET,'id');$p=$id?Proposal::find($id,true):null;
    if(!$p){$this->missing();return;}
    $lead=Lead::find((int)$p['lead_id']);if(!$lead){$this->missing();return;}
    $this->render($p,$lead,$this->valuesFor($p));return;
@@ -66,19 +70,19 @@ final class ProposalController {
   $this->secure();$this->check();
   $id=$this->id($_POST,'id');
   if(isset($_POST['id'])&&(!is_string($_POST['id'])||($_POST['id']!==''&&!$id))){http_response_code(422);exit('Proposta inválida.');}
-  $p=$id?Proposal::find($id):null;if($id&&!$p){$this->missing();return;}
+  $p=$id?Proposal::find($id,true):null;if($id&&!$p){$this->missing();return;}
   $leadId=$p?(int)$p['lead_id']:$this->id($_POST,'lead_id');$lead=Lead::find($leadId);
   if(!$lead){$this->missing();return;}
   $revision=$this->id($_POST,'revision');
   try{$saved=Proposal::save($id,$leadId,$revision,$_POST);$this->redirect('admin/proposta?id='.$saved,'Proposta salva como rascunho.');}
   catch(\InvalidArgumentException $e){
-   http_response_code(422);$fresh=$id?Proposal::find($id):null;
+   http_response_code(422);$fresh=$id?Proposal::find($id,true):null;
    $values=$fresh&&((int)$fresh['revision']!==$revision||$fresh['status']!=='draft')?$this->valuesFor($fresh):$this->submitted($_POST);
    $this->render($fresh,$lead,$values,$e->getMessage());
   }
  }
  private function action(string $action):void{
-  $this->secure();$this->check();$id=$this->id($_POST,'id');$p=$id?Proposal::find($id):null;
+  $this->secure();$this->check();$id=$this->id($_POST,'id');$p=$id?Proposal::find($id,true):null;
   if(!$p){$this->missing();return;}
   try{
    if(($_POST['confirm']??null)!=='1')throw new \InvalidArgumentException('Confirme a ação antes de continuar.');
@@ -87,7 +91,7 @@ final class ProposalController {
    $_SESSION['proposal_share']=['id'=>$id,'token'=>$token];
    $this->redirect('admin/proposta?id='.$id,$action==='rotate'?'Link renovado. O link anterior deixou de funcionar.':'Proposta disponibilizada. Copie o link para enviar ao cliente.');
   }catch(\InvalidArgumentException $e){
-   http_response_code(422);$p=Proposal::find($id);$lead=Lead::find((int)$p['lead_id']);$this->render($p,$lead,$this->valuesFor($p),$e->getMessage());
+   http_response_code(422);$p=Proposal::find($id,true);$lead=Lead::find((int)$p['lead_id']);$this->render($p,$lead,$this->valuesFor($p),$e->getMessage());
   }
  }
  public function release():void{$this->action('release');}
