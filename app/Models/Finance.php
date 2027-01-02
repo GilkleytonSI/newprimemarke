@@ -5,7 +5,7 @@ use App\Core\Database;
 use PDO;
 final class Finance{
  public const METHODS=['pix'=>'Pix','transfer'=>'Transferência','boleto'=>'Boleto','card'=>'Cartão','cash'=>'Dinheiro','other'=>'Outro'];
- public const KINDS=['fixed'=>'Valor contratado','monthly'=>'Mensalidade adicional'];
+ public const KINDS=['fixed'=>'Valor contratado','monthly'=>'Mensalidade adicional','service'=>'Renovação de serviço'];
  public const STATUSES=['pending'=>'Em aberto','partial'=>'Parcial','overdue'=>'Vencida','paid'=>'Recebida','cancelled'=>'Cancelada'];
  public static function ref(int $id):string{return 'COB-'.str_pad((string)$id,5,'0',STR_PAD_LEFT);}
  public static function receiptRef(int $id):string{return 'REC-'.str_pad((string)$id,5,'0',STR_PAD_LEFT);}
@@ -46,7 +46,7 @@ final class Finance{
   self::event($db,(int)$p['id'],null,$a,$count.' mensalidade(s) gerada(s), de '.Lead::date($dates[0]).' até '.Lead::date(end($dates)).'.');
  }
  public static function createPlan(int $contractId,int $contractRev,array $d):void{
-  $kind=Client::field($d,'kind',15,true);if(!isset(self::KINDS[$kind]))throw new \InvalidArgumentException('Modalidade inválida.');
+  $kind=Client::field($d,'kind',15,true);if(!in_array($kind,['fixed','monthly'],true))throw new \InvalidArgumentException('Modalidade inválida. Renovações são geradas pelo módulo Serviços.');
   $first=self::date($d,'first_due');$count=self::count($d,$kind==='fixed'?120:24);
   $desc=$kind==='monthly'?Client::field($d,'description',160,true):'Parcela do valor contratado';
   $monthly=$kind==='monthly'?self::cents($d,'amount'):0;

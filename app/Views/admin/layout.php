@@ -16,6 +16,8 @@ $siteLogo=\App\Models\SiteSettings::image('logo');
 <link rel="stylesheet" href="<?= $esc(base_url('public/assets/css/support.css')) ?>">
 <link rel="stylesheet" href="<?= $esc(base_url('public/assets/css/notifications.css')) ?>">
 <link rel="stylesheet" href="<?= $esc(base_url('public/assets/css/agenda.css')) ?>">
+<link rel="stylesheet" href="<?= $esc(base_url('public/assets/css/services.css')) ?>">
+<link rel="stylesheet" href="<?= $esc(base_url('public/assets/css/commercial.css')) ?>">
 </head>
 <body>
 <?php if($logged):?>
@@ -26,11 +28,13 @@ $siteLogo=\App\Models\SiteSettings::image('logo');
 <?php
 $navItems=['dashboard'=>['admin','fa-gauge','Visão geral'],'articles'=>['admin/artigos','fa-newspaper','Artigos'],'projects'=>['admin/projetos','fa-briefcase','Portfólio']];
 if (\App\Core\AdminAuth::can('leads.manage')) $navItems['leads']=['admin/leads','fa-address-book','Central de Leads'];
+if (\App\Core\AdminAuth::can('commercial.manage')) $navItems['commercial']=['admin/catalogo-comercial','fa-boxes-stacked','Catálogo comercial'];
 if (\App\Core\AdminAuth::can('proposals.manage')) $navItems['proposals']=['admin/propostas','fa-file-invoice-dollar','Propostas'];
 if (\App\Core\AdminAuth::can('clients.manage')) $navItems['clients']=['admin/clientes','fa-users-viewfinder','Clientes'];
 if (\App\Core\AdminAuth::can('contracts.manage')) $navItems['contracts']=['admin/contratos','fa-file-contract','Contratos'];
 if (\App\Core\AdminAuth::can('work.manage')) $navItems['work']=['admin/projetos-operacionais','fa-list-check','Projetos e entregas'];
 if (\App\Core\AdminAuth::can('agenda.manage')) $navItems['agenda']=['admin/agenda','fa-calendar-days','Agenda'];
+if (\App\Core\AdminAuth::can('services.manage')) $navItems['services']=['admin/servicos','fa-arrows-rotate','Serviços e renovações'];
 if (\App\Core\AdminAuth::can('finance.manage')) $navItems['finance']=['admin/financeiro/visao','fa-wallet','Financeiro'];
 if (\App\Core\AdminAuth::can('support.manage')) $navItems['support']=['admin/solicitacoes','fa-comments','Solicitações'];
 if (\App\Core\AdminAuth::can('testimonials.manage')) $navItems['testimonials']=['admin/avaliacoes','fa-star','Avaliações'];
@@ -55,6 +59,7 @@ foreach($navItems as $key=>$nav):?>
 <?php endif;?>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= $esc(base_url('public/assets/js/admin.js')) ?>" defer></script>
+<?php if($active==='commercial'):?><script src="<?= $esc(base_url('public/assets/js/commercial.js')) ?>" defer></script><?php endif;?>
 <?php if($active==='proposals'):?><script src="<?= $esc(base_url('public/assets/js/proposal.js')) ?>" defer></script><?php endif;?>
 <?php if($logged):?><script src="<?= $esc(base_url('public/assets/js/notifications.js')) ?>" defer></script><?php endif;?>
 </body></html>

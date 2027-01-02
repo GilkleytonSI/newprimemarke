@@ -1,0 +1,1 @@
+<?php require __DIR__.'/helpers.php';$title='Cadastro não encontrado';ob_start();?><section class="sup-card"><h1 class="pm-heading">Cadastro não encontrado</h1><a class="pm-link" href="<?= $url('catalogo-comercial') ?>">Voltar ao catálogo</a></section><?php $content=ob_get_clean();require dirname(__DIR__).'/admin/layout.php';?>

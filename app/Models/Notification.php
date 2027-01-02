@@ -14,10 +14,12 @@ final class Notification {
     public const MODULES=[
         'leads'=>['Leads','leads.manage'],
         'proposals'=>['Propostas','proposals.manage'],
+        'commercial'=>['Catálogo comercial','commercial.manage'],
         'clients'=>['Clientes','clients.manage'],
         'contracts'=>['Contratos','contracts.manage'],
         'work'=>['Projetos e entregas','work.manage'],
         'agenda'=>['Agenda','agenda.manage'],
+        'services'=>['Serviços e renovações','services.manage'],
         'portal'=>['Portal do Cliente','portal.manage'],
         'support'=>['Solicitações','support.manage'],
         'receivables'=>['Contas a receber','finance.manage'],
@@ -31,7 +33,7 @@ final class Notification {
         'users'=>['Usuários','users.manage'],
     ];
     public const PRIORITIES=['high'=>'Alta','normal'=>'Normal','low'=>'Baixa'];
-    private const PORTAL_MODULES=['contracts','work','agenda','support','receivables','testimonials'];
+    private const PORTAL_MODULES=['contracts','work','agenda','services','support','receivables','testimonials'];
     private const PER_SOURCE=250;
     private string $audience;
     private int $owner;
@@ -71,7 +73,7 @@ final class Notification {
             $late=$date<$this->today;
             $priority=$late||$date===$this->today?'high':$priority;
             $kind.=$late?':overdue':($date===$this->today?':today':':upcoming');
-            $title.= $module==='agenda'?($late?' em atraso':($date===$this->today?' hoje':' em breve')):($late?' em atraso':($date===$this->today?' vence hoje':' próximo do vencimento'));
+            $title.= $module==='services'?($late?' em atraso':($date===$this->today?' hoje':' próxima')):($module==='agenda'?($late?' em atraso':($date===$this->today?' hoje':' em breve')):($late?' em atraso':($date===$this->today?' vence hoje':' próximo do vencimento')));
             // The view presents the due date once.
         }
         if(!empty($r['urgent']))$priority='high';
@@ -94,6 +96,7 @@ final class Notification {
         $this->source('leads','followup',"SELECT id rid,follow_up stamp,name label FROM leads WHERE follow_up<=? AND status NOT IN ('won','lost') ORDER BY follow_up,id",[$soon],'Retorno comercial','admin/lead?id=','normal',true);
         $this->source('proposals','event',"SELECT h.id rid,h.created_at stamp,p.title label,p.id target,h.event_type state,CASE WHEN h.event_type IN ('accepted','rejected') THEN 1 ELSE 0 END urgent FROM proposal_history h JOIN proposals p ON p.id=h.proposal_id WHERE h.created_at>=? AND h.event_type IN ('created','sent','accepted','rejected','cancelled') ORDER BY h.created_at DESC,h.id DESC",[$since],'Proposta atualizada','admin/proposta?id=','normal',false,static fn($r)=>['created'=>'Nova proposta','sent'=>'Proposta enviada','accepted'=>'Proposta aceita','rejected'=>'Proposta recusada','cancelled'=>'Proposta cancelada'][$r['state']]??'Proposta atualizada');
         $this->source('proposals','deadline',"SELECT id rid,valid_until stamp,title label FROM proposals WHERE status='sent' AND valid_until<=? ORDER BY valid_until,id",[$soon],'Proposta','admin/proposta?id=','normal',true);
+        $this->source('commercial','catalog_update','SELECT h.id rid,h.created_at stamp,i.title label,i.id target FROM commercial_catalog_history h JOIN commercial_catalog i ON i.id=h.catalog_id WHERE h.created_at>=? ORDER BY h.created_at DESC,h.id DESC',[$since],'Catálogo comercial atualizado','admin/catalogo-comercial/item?id=');
         $this->source('clients','history',"SELECT h.id rid,h.created_at stamp,c.name label,c.id target,CASE WHEN h.description='Cliente cadastrado.' THEN 1 ELSE 0 END is_new FROM client_history h JOIN clients c ON c.id=h.client_id WHERE h.created_at>=? ORDER BY h.created_at DESC,h.id DESC",[$since],'Cadastro de cliente atualizado','admin/cliente?id=','normal',false,static fn($r)=>$r['is_new']?'Novo cliente cadastrado':'Cadastro de cliente atualizado' );
         $this->source('contracts','history','SELECT h.id rid,h.created_at stamp,c.title label,c.id target FROM contract_history h JOIN contracts c ON c.id=h.contract_id WHERE h.created_at>=? ORDER BY h.created_at DESC,h.id DESC',[$since],'Contrato atualizado','admin/contrato?id=');
         $this->source('contracts','deadline',"SELECT id rid,end_date stamp,title label FROM contracts WHERE status='active' AND end_date<=? ORDER BY end_date,id",[$this->horizon(30)],'Contrato','admin/contrato?id=','normal',true);
@@ -148,6 +151,11 @@ final class Notification {
     public function all():array{
         if($this->inbox!==null)return $this->inbox;
         if($this->audience==='portal')$this->portalSources();else $this->adminSources();
+        if($this->enabled('services')){
+            $portal=$this->audience==='portal';
+            [$sql,$args]=RecurringService::reminderQuery($portal?$this->owner:null,$this->horizon(30));
+            $this->source('services','renewal',$sql,$args,'Renovação de serviço',($portal?'portal':'admin').'/servico?id=','normal',true);
+        }
         if($this->enabled('agenda')){
             $portal=$this->audience==='portal';
             [$sql,$args]=Agenda::reminderQuery($portal?$this->owner:null,$this->today);
