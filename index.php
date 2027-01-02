@@ -45,6 +45,9 @@ $strategy = new App\Controllers\StrategicDashboardController();
 $router->get('/admin/dashboard-estrategico',[$strategy,'index']);
 $router->get('/admin/dashboard-estrategico/exportar',[$strategy,'export']);
 $router->post('/admin/dashboard-estrategico/metas/salvar',[$strategy,'saveGoal']);
+$reports = new App\Controllers\ManagementReportController();
+$router->get('/admin/relatorios',[$reports,'index']);
+$router->get('/admin/relatorios/exportar',[$reports,'export']);
 $router->get('/admin/projetos', [$admin, 'projects']);
 $router->get('/admin/artigos', [$admin, 'articles']);
 $router->get('/admin/artigo', [$admin, 'articleForm']);
@@ -203,8 +206,8 @@ foreach (['admin'=>false,'portal'=>true] as $prefix=>$isClient) {
 
 try {
     // Do not serve a partially upgraded CMS while the CLI upgrade is pending.
-    $migration=App\Core\Database::pdo()->query("SELECT COUNT(*) FROM schema_migrations WHERE version IN ('09','10','11','12','13','14','15','16','17','17.1','18','19','20','21','22','23')")->fetchColumn();
-    if ((int)$migration!==16) throw new App\Core\DatabaseUnavailable('Atualização do Bloco 09/10/11/12/13/14/15/16/17/17.1/18/19/20/21/22/23 pendente.');
+    $migration=App\Core\Database::pdo()->query("SELECT COUNT(*) FROM schema_migrations WHERE version IN ('09','10','11','12','13','14','15','16','17','17.1','18','19','20','21','22','23','24')")->fetchColumn();
+    if ((int)$migration!==17) throw new App\Core\DatabaseUnavailable('Atualização do Bloco 09/10/11/12/13/14/15/16/17/17.1/18/19/20/21/22/23/24 pendente.');
     $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', $path);
 } catch (App\Core\AccessDenied $e) {
     http_response_code(403);

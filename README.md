@@ -1,3 +1,7 @@
+# PrimeMarke MVC — Bloco 24: Central de Relatórios Gerenciais
+
+Consulte LEIA-ME-BLOCO-24.md. Atualize a partir do Bloco 23 usando o pacote incremental e a migração 24 (somente marcador).
+
 # PrimeMarke MVC — Bloco 23: Dashboard Estratégico e Indicadores de Desempenho
 
 Consulte LEIA-ME-BLOCO-23.md. Atualize a partir do Bloco 22 com os arquivos incrementais e a migração 23. Não recrie seu banco existente.
