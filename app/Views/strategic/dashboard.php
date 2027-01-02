@@ -33,7 +33,7 @@ $title='Dashboard estratégico';$active='strategy';ob_start();
 <div class="sd">
 <header class="sd-header">
  <div><h1 class="pm-heading">Dashboard estratégico</h1><p class="pm-muted">Indicadores comerciais, financeiros e operacionais da sua agência.</p></div>
- <div class="sd-actions"><a class="btn btn-outline-secondary" href="<?= $url('admin/conteudo') ?>"><i class="fa-solid fa-newspaper me-1"></i> Conteúdo do site</a><a class="btn btn-outline-info" href="<?= $url('admin/dashboard-estrategico/exportar?'.$periodQuery) ?>"><i class="fa-solid fa-file-csv me-1"></i> Exportar CSV</a></div>
+ <div class="sd-actions"><?php if(\App\Core\AdminAuth::can('reports.manage')):?><a class="btn btn-outline-info" href="<?= $url('admin/relatorios') ?>"><i class="fa-solid fa-chart-pie me-1"></i> Relatórios</a><?php endif;?><a class="btn btn-outline-secondary" href="<?= $url('admin/conteudo') ?>"><i class="fa-solid fa-newspaper me-1"></i> Conteúdo do site</a><a class="btn btn-outline-info" href="<?= $url('admin/dashboard-estrategico/exportar?'.$periodQuery) ?>"><i class="fa-solid fa-file-csv me-1"></i> Exportar CSV</a></div>
 </header>
 <?php if(!empty($flash['message'])):?><div class="alert alert-success" role="status"><?= $e($flash['message']) ?></div><?php endif;?>
 <?php if($error!==''):?><div class="alert alert-danger" role="alert"><?= $e($error) ?></div><?php endif;?>
