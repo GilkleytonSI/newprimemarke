@@ -29,6 +29,11 @@ final class AdminController {
     public function logout(): void { $this->check();AdminAuth::logout();$this->redirect('admin/login'); }
     public function index(): void {
         AdminAuth::requirePermission('content.read');
+        if(AdminAuth::can('strategy.manage')){(new StrategicDashboardController())->index();return;}
+        $this->contentOverview();
+    }
+    public function contentOverview(): void {
+        AdminAuth::requirePermission('content.read');
         View::render('admin/dashboard',['projects'=>(new Project())->all(),'articles'=>(new Article())->all(),'flash'=>$this->takeFlash()]);
     }
     private function listFilters(array $items,array $categories): array {

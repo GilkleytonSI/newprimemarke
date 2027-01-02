@@ -1,3 +1,7 @@
+# PrimeMarke MVC — Bloco 23: Dashboard Estratégico e Indicadores de Desempenho
+
+Consulte LEIA-ME-BLOCO-23.md. Atualize a partir do Bloco 22 com os arquivos incrementais e a migração 23. Não recrie seu banco existente.
+
 # PrimeMarke MVC — Bloco 22: Catálogo de Serviços e Precificação Comercial
 
 Consulte LEIA-ME-BLOCO-22.md. Para atualizar uma instalação existente, use o ZIP incremental e importe somente upgrade-22.sql. Em instalação nova, siga os passos históricos e aplique as migrações na ordem até 22.

@@ -18,6 +18,7 @@ $siteLogo=\App\Models\SiteSettings::image('logo');
 <link rel="stylesheet" href="<?= $esc(base_url('public/assets/css/agenda.css')) ?>">
 <link rel="stylesheet" href="<?= $esc(base_url('public/assets/css/services.css')) ?>">
 <link rel="stylesheet" href="<?= $esc(base_url('public/assets/css/commercial.css')) ?>">
+<?php if($active==='strategy'):?><link rel="stylesheet" href="<?= $esc(base_url('public/assets/css/strategic.css')) ?>"><?php endif;?>
 </head>
 <body>
 <?php if($logged):?>
@@ -26,7 +27,8 @@ $siteLogo=\App\Models\SiteSettings::image('logo');
 <a class="pm-brand" href="<?= $esc(base_url('admin')) ?>"><span class="pm-brand-icon"><?php if($siteLogo!==''):?><img class="pm-admin-logo" src="<?= $esc($siteLogo) ?>" alt=""><?php else:?><i class="fa-solid fa-rocket"></i><?php endif;?></span><span class="pm-brand-name"><?= $esc($siteName) ?><small class="d-block pm-muted fw-normal" style="font-size:.72rem;letter-spacing:0">Administração</small></span></a>
 <nav class="nav flex-column gap-1" aria-label="Menu administrativo">
 <?php
-$navItems=['dashboard'=>['admin','fa-gauge','Visão geral'],'articles'=>['admin/artigos','fa-newspaper','Artigos'],'projects'=>['admin/projetos','fa-briefcase','Portfólio']];
+$navItems=\App\Core\AdminAuth::can('strategy.manage')?['strategy'=>['admin/dashboard-estrategico','fa-chart-line','Dashboard estratégico'],'dashboard'=>['admin/conteudo','fa-gauge','Visão geral']]:['dashboard'=>['admin','fa-gauge','Visão geral']];
+$navItems+=['articles'=>['admin/artigos','fa-newspaper','Artigos'],'projects'=>['admin/projetos','fa-briefcase','Portfólio']];
 if (\App\Core\AdminAuth::can('leads.manage')) $navItems['leads']=['admin/leads','fa-address-book','Central de Leads'];
 if (\App\Core\AdminAuth::can('commercial.manage')) $navItems['commercial']=['admin/catalogo-comercial','fa-boxes-stacked','Catálogo comercial'];
 if (\App\Core\AdminAuth::can('proposals.manage')) $navItems['proposals']=['admin/propostas','fa-file-invoice-dollar','Propostas'];
@@ -59,6 +61,7 @@ foreach($navItems as $key=>$nav):?>
 <?php endif;?>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= $esc(base_url('public/assets/js/admin.js')) ?>" defer></script>
+<?php if($active==='strategy'):?><script src="<?= $esc(base_url('public/assets/js/strategic.js')) ?>" defer></script><?php endif;?>
 <?php if($active==='commercial'):?><script src="<?= $esc(base_url('public/assets/js/commercial.js')) ?>" defer></script><?php endif;?>
 <?php if($active==='proposals'):?><script src="<?= $esc(base_url('public/assets/js/proposal.js')) ?>" defer></script><?php endif;?>
 <?php if($logged):?><script src="<?= $esc(base_url('public/assets/js/notifications.js')) ?>" defer></script><?php endif;?>
